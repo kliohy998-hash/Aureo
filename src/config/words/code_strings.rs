@@ -38,10 +38,7 @@ pub const AUTO_HINT: &str = if cfg!(target_os = "android") {
 } else {
     "Works without asking, except for risky commands"
 };
-pub const ALLOW: &str = "Allow";
-pub const ALLOW_ALL: &str = "Always";
 pub const ALWAYS_THIS: &str = "This command is not asked about again";
-pub const REJECT: &str = "Reject";
 pub const STOP: &str = "Stop";
 pub const CONTINUE: &str = "Continue";
 pub const CONTINUE_PROMPT: &str = "Continue from where you stopped.";

@@ -126,7 +126,6 @@ pub struct Run {
     live: Mutex<Live>,
     stop: Notify,
     stopped: AtomicBool,
-    answer: Mutex<Option<oneshot::Sender<Decision>>>,
     /// Set while a question is open; `None` in it means the person skipped it.
     reply: Mutex<Option<oneshot::Sender<Option<String>>>>,
     verdict: Mutex<Option<oneshot::Sender<Verdict>>>,

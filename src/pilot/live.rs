@@ -79,6 +79,8 @@ pub struct Question {
     pub confirm: bool,
     /// Only whether to open what is ready, so the buttons say that.
     pub offer: bool,
+    /// Work in the background asks it, which shows the question itself too.
+    pub work: bool,
 }
 
 /// Something said, in the order it was said.

@@ -346,6 +346,16 @@ fn vaults_and_self_protection() {
         "button",
         "Erase all data"
     )));
+    // Nor does she say yes for the person, in the app or on its notification.
+    assert!(refused(&tap("com.aureo.ai", "button", "Allow")));
+    assert!(refused(&tap("com.aureo.ai", "button", "Always allow")));
+    let shade = |title: &str| {
+        let items = vec![item(1, "text", title), item(2, "button", "Allow")];
+        let s = screen("com.android.systemui", "System UI", items);
+        judged(&Command::Tap(Spot::Item(2)), &s, "x", true)
+    };
+    assert!(refused(&shade("Swift: Run this command?")));
+    assert!(asks(&shade("Allow this computer?")));
     // Another app's switch in settings still asks.
     assert!(asks(&tap("com.android.settings", "switch", "Play Protect")));
 }

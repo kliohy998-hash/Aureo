@@ -351,6 +351,7 @@ impl Pilot {
                 options,
                 confirm,
                 offer,
+                work: job.about.is_some(),
             });
             let open = Open {
                 at: job.work.at.clone(),

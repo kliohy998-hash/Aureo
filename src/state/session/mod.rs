@@ -1,5 +1,6 @@
 //! Session state: navigation history and the local profile, shared through context.
 
+pub mod asks;
 pub mod drafts;
 pub mod errand;
 pub mod nav;

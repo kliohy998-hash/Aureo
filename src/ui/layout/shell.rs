@@ -5,13 +5,14 @@ use dioxus::prelude::*;
 use crate::storage::repos::{chats, code};
 use crate::ui::code::{projects::shelf::AllProjects, sheets::talks::gone::SessionUndo, CodePage};
 
+use super::asks::AskCards;
 use super::chat_list::leaving::{finish, Leaving, UndoBar};
 use super::sidebar::Sidebar;
 use crate::config::strings;
 use crate::markdown::code_block::RunLine;
 use crate::state::session::outside::Outside;
 use crate::state::session::taps::{self, Wish};
-use crate::state::session::{Nav, Page, ProfileStore, Target};
+use crate::state::session::{asks, Nav, Page, ProfileStore, Target};
 use crate::state::Ctx;
 use crate::storage::repos::settings as stored;
 use crate::ui::chat_actions::runs::Runs;
@@ -129,14 +130,56 @@ await new Promise(() => {});",
     });
 }
 
-/// Opens the page of a tapped notification and does what was asked from outside the app, both
-/// when that started the app and while it runs.
-fn use_notices(
+/// Opens the page a notification or a question is about.
+fn go_to(
     ctx: &Ctx,
+    target: Target,
     mut view: Signal<PhoneView>,
     mut nav: Nav,
     mut current: Signal<Option<String>>,
 ) {
+    // Any app can ask for a page, and what a notification is about may be gone by now.
+    let there = match &target {
+        Target::Chat(id) => {
+            chats::list(&ctx.db, &ctx.owner_id).is_ok_and(|all| all.iter().any(|c| c.id == *id))
+        }
+        Target::Code(id, _) => code::get(&ctx.db, &ctx.owner_id, id).is_some(),
+        _ => true,
+    };
+    if !there || !nav.clear() {
+        return;
+    }
+    view.set(PhoneView::Chat);
+    match target {
+        Target::Chat(id) => {
+            current.set(Some(id));
+            nav.set(Page::Chat);
+        }
+        Target::Code(id, session) => {
+            if let Some(session) = session {
+                let _ = code::open(&ctx.db, &ctx.owner_id, &id, session);
+            }
+            nav.cover.set(None);
+            nav.preview.set(None);
+            nav.version += 1;
+            nav.project.set(Some(id));
+            nav.set(Page::Code);
+        }
+        Target::Terminal => nav.set(Page::Terminal),
+        Target::Pilot => nav.set(Page::Pilot),
+        Target::Page(_, page) => {
+            // The list of projects, not the one that was open last.
+            if page == Page::Code {
+                nav.project.set(None);
+            }
+            nav.set(page);
+        }
+    }
+}
+
+/// Opens the page of a tapped notification and does what was asked from outside the app, both
+/// when that started the app and while it runs.
+fn use_notices(ctx: &Ctx, mut view: Signal<PhoneView>, nav: Nav, current: Signal<Option<String>>) {
     let ctx = ctx.clone();
     use_hook(|| {
         spawn(async move {
@@ -160,42 +203,7 @@ await new Promise(() => {});",
                 let Some(target) = go.as_deref().and_then(Target::parse) else {
                     continue;
                 };
-                // Any app can ask for a page, and what a notification is about may be gone by now.
-                let there = match &target {
-                    Target::Chat(id) => chats::list(&ctx.db, &ctx.owner_id)
-                        .is_ok_and(|all| all.iter().any(|c| c.id == *id)),
-                    Target::Code(id, _) => code::get(&ctx.db, &ctx.owner_id, id).is_some(),
-                    _ => true,
-                };
-                if !there || !nav.clear() {
-                    continue;
-                }
-                view.set(PhoneView::Chat);
-                match target {
-                    Target::Chat(id) => {
-                        current.set(Some(id));
-                        nav.set(Page::Chat);
-                    }
-                    Target::Code(id, session) => {
-                        if let Some(session) = session {
-                            let _ = code::open(&ctx.db, &ctx.owner_id, &id, session);
-                        }
-                        nav.cover.set(None);
-                        nav.preview.set(None);
-                        nav.version += 1;
-                        nav.project.set(Some(id));
-                        nav.set(Page::Code);
-                    }
-                    Target::Terminal => nav.set(Page::Terminal),
-                    Target::Pilot => nav.set(Page::Pilot),
-                    Target::Page(_, page) => {
-                        // The list of projects, not the one that was open last.
-                        if page == Page::Code {
-                            nav.project.set(None);
-                        }
-                        nav.set(page);
-                    }
-                }
+                go_to(&ctx, target, view, nav, current);
             }
         });
     });
@@ -257,7 +265,10 @@ pub fn Shell(ctx: Ctx, profile: ProfileStore) -> Element {
     use_notices(&ctx, view, page, current);
     use_wishes(&ctx, runs, page, current);
     crate::ui::use_later_lines();
-    use_hook(|| crate::pilot::start(&ctx));
+    use_hook(|| {
+        asks::begin();
+        crate::pilot::start(&ctx);
+    });
     use_hook(|| {
         // Both have time until the first screen stands.
         let (ctx, ask) = (ctx.clone(), ctx.clone());
@@ -340,6 +351,7 @@ pub fn Shell(ctx: Ctx, profile: ProfileStore) -> Element {
             UndoBar { ctx: ctx.clone() }
             SessionUndo { ctx: ctx.clone(), page }
             crate::ui::chat::under::viewer::Viewer {}
+            AskCards { ctx: ctx.clone(), page, current, on_open: move |target| go_to(&ctx, target, view, page, current) }
         }
     }
 }

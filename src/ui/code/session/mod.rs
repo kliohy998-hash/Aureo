@@ -45,7 +45,7 @@ use entry::{Ask, BlockView};
 use finish::{ChangesBar, Votes};
 use steps::use_jobs;
 use trial::Trials;
-use work::{ApprovalCard, LongHint, QuestionCard, Working};
+use work::{LongHint, QuestionCard, Working};
 
 /// How often the screen reads the run's state.
 const POLL: Duration = Duration::from_millis(120);
@@ -467,7 +467,6 @@ pub fn Session(ctx: Ctx, view: Signal<PhoneView>, page: Nav, id: String, talk: i
                     if let Some((turn, files)) = waiting().filter(|_| !running()) { ChangesBar { key: "{turn}", turn, files, desk, on_ask: ask } }
                     JobsLine { desk }
                     LongHint { ctx: ctx.clone(), desk, entries, on_new: move |()| command.call(Command::New) }
-                    ApprovalCard { desk }
                     QuestionCard { desk }
                     Composer { ctx: ctx.clone(), id: id.clone(), desk, entries, version, on_send: send, on_command: command }
                 }

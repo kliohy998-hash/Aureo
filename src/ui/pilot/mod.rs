@@ -172,7 +172,7 @@ pub fn PilotPage(ctx: Ctx, mut view: Signal<PhoneView>, page: Nav) -> Element {
                     }
                 }
                 if !quiet { Talk { live: now.clone(), on_again: move |words: String| send.call(words) } }
-                if let Some(q) = now.question.clone() { AskCard { key: "{q.text}", question: q } }
+                if let Some(q) = now.question.clone().filter(|q| !q.confirm) { AskCard { key: "{q.text}", question: q } }
                 if !quiet { div { class: "pilot-end" } }
                 Tasks { works: now.works.clone() }
                 if quiet && here {

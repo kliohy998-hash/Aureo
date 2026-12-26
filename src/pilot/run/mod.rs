@@ -249,6 +249,14 @@ impl Pilot {
         }
     }
 
+    /// The same for the question with these words only; another one may have come meanwhile.
+    pub fn answer_to(self: &Arc<Self>, question: &str, yes: bool) {
+        let now = lock(&self.shared).live.question.clone();
+        if now.is_some_and(|q| q.confirm && q.text == question) {
+            self.answer(yes);
+        }
+    }
+
     /// An answer in words, for a question that is still open.
     pub fn reply(self: &Arc<Self>, words: &str) {
         let open = {

@@ -6,11 +6,11 @@ use std::collections::HashSet;
 
 use dioxus::prelude::*;
 
-use super::entry::{Counts, DiffView, PathName, PlanCard};
-use super::steps::{LiveShell, Typed};
+use super::entry::PlanCard;
+use super::steps::LiveShell;
 use crate::agent::context::{self, window_for};
 use crate::agent::protocol::{self, Step};
-use crate::agent::run::{self, Decision};
+use crate::agent::run;
 use crate::config::code_strings as text;
 use crate::markdown::Markdown;
 use crate::state::Ctx;
@@ -118,51 +118,7 @@ pub fn Working(desk: Desk, elapsed: Signal<i64>, plan: Memo<Vec<Step>>) -> Eleme
     }
 }
 
-/// The change waiting for an answer, above the message box so it cannot be missed.
-#[component]
-pub fn ApprovalCard(desk: Desk) -> Element {
-    let pending = use_memo(move || desk.live.read().pending.clone());
-    let Some(a) = pending() else {
-        return rsx! {};
-    };
-    let answer = |d: Decision| move |_| run::answer(&desk.place(), d);
-    let runs = a.op == "run";
-    let mcp = a.op == "mcp";
-    let title = match a.op {
-        "run" if !a.preview.is_empty() => a.preview.as_str(),
-        "run" => text::ASK_RUN,
-        "mcp" => text::ASK_MCP,
-        "write" | "append" => text::ASK_WRITE,
-        "delete" => text::ASK_DELETE,
-        "move" => text::ASK_MOVE,
-        "mkdir" => text::ASK_MKDIR,
-        _ => text::ASK_EDIT,
-    };
-    rsx! {
-        div { class: "approval", role: "alertdialog", "aria-label": "{title} {a.path}",
-            div { class: "approval-head",
-                strong { "{title}" }
-                if !runs { PathName { path: a.path.clone() } }
-                if a.added + a.removed > 0 { Counts { added: a.added as u64, removed: a.removed as u64 } }
-            }
-            if runs {
-                pre { class: "ask-command", tabindex: "0", Typed { command: a.path.clone() } }
-                p { class: "muted ask-hint", "{text::ASK_RUN_HINT}" }
-            } else if mcp {
-                pre { class: "ask-command", tabindex: "0", "{a.preview}" }
-            } else if !a.preview.is_empty() {
-                DiffView { diff: a.preview.clone() }
-            }
-            div { class: "approval-actions",
-                button { class: "outline", onclick: answer(Decision::Reject), "{text::REJECT}" }
-                button { class: "outline", title: if runs || mcp { text::ALWAYS_THIS } else { text::AUTO_HINT }, onclick: answer(Decision::AllowAll), "{text::ALLOW_ALL}" }
-                button { class: "primary", onclick: answer(Decision::Allow), "{text::ALLOW}" }
-            }
-        }
-    }
-}
-
-/// The open question of the model, above the message box like a change to approve.
+/// The open question of the model, above the message box.
 #[component]
 pub fn QuestionCard(desk: Desk) -> Element {
     let asked = use_memo(move || desk.live.read().question.clone());

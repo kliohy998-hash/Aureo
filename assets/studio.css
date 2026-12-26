@@ -253,7 +253,7 @@ pre.diff [aria-current] { background: color-mix(in srgb, var(--accent) 34%, tran
 .cmd-head:not(:last-child) { border-bottom: 1px solid var(--card-line); }
 .cmd-line { display: block; min-width: 0; max-height: 200px; overflow: auto; padding: 0 0 0 17px; text-indent: -17px; background: none; font: 12.5px/1.65 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .cmd-line b { font-weight: 700; }
-.cmd-line .sign { margin-right: 9px; color: var(--fg-muted); user-select: none; -webkit-user-select: none; }
+.cmd-line .sign { display: inline; margin-right: 9px; color: var(--fg-muted); user-select: none; -webkit-user-select: none; }
 .cmd-more { min-height: 34px; margin: 0; padding: 0 14px 4px; gap: 4px; font-size: 13px; color: var(--fg-muted); }
 .cmd-why { margin: 0; padding: 10px 14px; font-size: 13px; line-height: 1.5; color: var(--danger); overflow-wrap: anywhere; }
 .step.skipped .cmd-why { color: var(--fg-muted); }

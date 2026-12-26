@@ -66,6 +66,7 @@ object PilotNotice {
         when (i.getStringExtra("what")) {
             "halt" -> Pilot.push("halt", "go", go)
             "deaf" -> PilotWatch.deafen(c)
+            "decide" -> PilotAsks.tapped(c, go, i.getStringExtra("say").orEmpty(), i.getLongExtra("run", 0L))
             "reply" -> {
                 val words = RemoteInput.getResultsFromIntent(i)?.getCharSequence(WORDS)?.toString()?.trim().orEmpty()
                 if (words.isEmpty()) return

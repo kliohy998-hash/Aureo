@@ -3,9 +3,7 @@
 use dioxus::prelude::*;
 
 use crate::agent::protocol::ask;
-use crate::agent::run::Decision;
-use crate::agent::shell;
-use crate::config::code_strings as text;
+use crate::config::{care_strings as care, code_strings as text};
 use crate::learn::marks::words_scope;
 use crate::learn::{parts, Part};
 use crate::markdown::render::Ticks;
@@ -15,7 +13,7 @@ use crate::online::ran::{before_tag, on_its_way, Ran};
 use crate::ui::chat::thinking::worked::{self, Steps, Worked};
 use crate::ui::chat::thinking::Thinking;
 use crate::ui::chat::under::files::ChatFiles;
-use crate::ui::chat_actions::commands::{installs, Going};
+use crate::ui::chat_actions::commands::Going;
 use crate::ui::code::session::steps::{LiveShell, Printed, Typed};
 use crate::ui::components::icon::{Glyph, Icon};
 use crate::ui::components::logo::Mark;
@@ -181,26 +179,15 @@ pub fn RanStep(ran: Ran) -> Element {
 
 /// The command that waits for a yes, or runs now.
 #[component]
-pub fn GoingStep(going: Going, on_answer: EventHandler<Decision>) -> Element {
+pub fn GoingStep(going: Going) -> Element {
     if !going.asks {
         return rsx! { Running { key: "{going.line}", going } };
     }
-    let title = if going.about.is_empty() {
-        text::ASK_RUN.to_string()
-    } else {
-        going.about.clone()
-    };
+    // The question itself stands in the corner, as everywhere in the app.
     rsx! {
-        div { class: "approval in-chat", role: "alertdialog", "aria-label": "{title}",
-            div { class: "approval-head", strong { "{title}" } }
-            pre { class: "ask-command", tabindex: "0", Typed { command: going.line.clone() } }
-            if let Some(names) = installs(&going.line) { p { class: "ask-hint", "{text::ASK_INSTALLS} {names}" } }
-            p { class: "muted ask-hint", if shell::ready() { "{text::ASK_CHAT_HINT}" } else { "{text::ASK_SETUP_HINT}" } }
-            div { class: "approval-actions",
-                button { class: "outline", onclick: move |_| on_answer.call(Decision::Reject), "{text::REJECT}" }
-                button { class: "outline", title: text::ALWAYS_THIS, onclick: move |_| on_answer.call(Decision::AllowAll), "{text::ALLOW_ALL}" }
-                button { class: "primary", onclick: move |_| on_answer.call(Decision::Allow), "{text::ALLOW}" }
-            }
+        div { class: "ask-waits", role: "status",
+            pre { class: "ask-command", Typed { command: going.line.clone() } }
+            Busy { label: care::ASK_WAITS }
         }
     }
 }

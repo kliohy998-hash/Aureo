@@ -1,12 +1,13 @@
 # Permissions
 
-Aureo asks for a permission when you first use what needs it. Without it, the rest of the app works on.
+The first start shows all permissions on one page, and "Allow all, one by one" goes through them. You can skip any of them: Aureo
+asks again when you first use what needs it, and without it the rest of the app works on.
 Settings > Permissions shows the state of all of them.
 
 | Permission | Used for | When it is asked for |
 | --- | --- | --- |
 | Internet, network state | Your model provider, search, downloads | Granted by Android |
-| Notifications | A reply or a task is ready | At the first long reply |
+| Notifications | A reply or a task is ready; Allow and Cancel while the app is not on the screen | At the first long reply |
 | Foreground service, wake lock | Replies, tasks and reading aloud go on when you leave the app | Granted by Android |
 | Microphone | Dictation and voice conversations; "Hey Flora", if you switch it on. A notification stays while it listens | At the first use |
 | Location, also in the background | Routines that start when you arrive or leave, or in a Wi-Fi network | When you make such a routine |

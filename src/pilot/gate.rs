@@ -288,6 +288,16 @@ fn beside_the_box(screen: &Screen, x: i32, y: i32) -> bool {
     })
 }
 
+/// A question of the app itself, on its own screen or as a notification. Only the person answers.
+fn own_question(screen: &Screen, label: &[String]) -> bool {
+    let notice = screen.package.contains("systemui")
+        && screen.items.iter().any(|i| {
+            let t = i.text.to_lowercase();
+            ["aureo", "swift:", "flora:"].iter().any(|n| t.contains(n))
+        });
+    (screen.package.starts_with("com.aureo.ai") || notice) && has(label, "allow")
+}
+
 fn press(at: Spot, facts: &Facts) -> Verdict {
     let screen = facts.screen;
     let (item, x, y) = match at {
@@ -312,6 +322,9 @@ fn press(at: Spot, facts: &Facts) -> Verdict {
         .unwrap_or(text::THIS_BUTTON);
     let system = apps::is_system(screen) || apps::is_store(screen);
 
+    if own_question(screen, &label) {
+        return no(text::NO_SELF_ALLOW);
+    }
     if apps::is_system(screen) {
         if factory_reset(screen, &label) {
             return no(text::NO_RESET);
