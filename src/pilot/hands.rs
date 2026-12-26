@@ -3,6 +3,8 @@
 use serde::Deserialize;
 use serde_json::{json, Value};
 
+use crate::agent::run::Decision;
+
 /// Does things on the phone. The call may block and may come from any thread.
 pub trait Hands: Send + Sync {
     fn call(&self, op: &str, data: Value) -> Result<Value, String>;
@@ -84,6 +86,8 @@ pub struct Access {
     pub dnd: bool,
     pub bubble: bool,
     pub locked: bool,
+    /// The app's own screen is in front.
+    pub front: bool,
     pub sdk: i32,
 }
 
@@ -109,6 +113,8 @@ pub enum Event {
     Service(bool),
     /// Stop was pressed on the notice about this page.
     Halt(String),
+    /// A button of a notification that asks for leave was pressed.
+    Decide(u64, Decision),
     /// "Hey Flora" was turned off on its notice.
     Deaf,
     /// Something was typed into a notice; the phone keeps it until it is fetched.
@@ -138,6 +144,19 @@ impl Event {
             "halt" => Self::Halt(text("go")),
             "reply" => Self::Reply,
             "deaf" => Self::Deaf,
+            "decide" => {
+                let said = text("say");
+                let Some((what, id)) = said.split_once(' ') else {
+                    return Self::None;
+                };
+                let decision = match what {
+                    "yes" => Decision::Allow,
+                    "always" => Decision::AllowAll,
+                    _ => Decision::Reject,
+                };
+                id.parse()
+                    .map_or(Self::None, |id| Self::Decide(id, decision))
+            }
             "service" => Self::Service(v["on"].as_bool().unwrap_or(false)),
             _ => Self::None,
         }
@@ -158,6 +177,10 @@ mod tests {
             Event::Heard("hi".into())
         );
         assert_eq!(Event::read(&json!({"kind":"none"})), Event::None);
+        let pressed = |say: &str| Event::read(&json!({"kind":"decide","say":say}));
+        assert_eq!(pressed("yes 7"), Event::Decide(7, Decision::Allow));
+        assert_eq!(pressed("no 7"), Event::Decide(7, Decision::Reject));
+        assert_eq!(pressed("yes"), Event::None);
         assert_eq!(
             Event::read(&json!({"kind":"routine","id":"r1"})),
             Event::Routine("r1".into())

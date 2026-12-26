@@ -17,7 +17,7 @@ use std::time::Duration;
 
 use serde_json::json;
 
-use crate::state::session::taps;
+use crate::state::session::{asks, taps};
 use crate::state::Ctx;
 use crate::storage::repos::code::Place;
 use crate::storage::repos::{routines, settings};
@@ -74,6 +74,9 @@ pub fn start(ctx: &Ctx) {
                 Ok(event) => match Event::read(&event) {
                     Event::Halt(go) => taps::halt(&own, &go),
                     Event::Reply => fetch_replies(&own),
+                    Event::Decide(id, decision) => {
+                        asks::decide(id, decision);
+                    }
                     Event::Deaf => {
                         let _ = settings::set_bool(&own.db, &own.owner_id, KEY_WAKE, false);
                     }
@@ -82,6 +85,7 @@ pub fn start(ctx: &Ctx) {
                 Err(_) => std::thread::sleep(Duration::from_secs(1)),
             }
             pilot.tick();
+            asks::flora(pilot.snapshot().question.as_ref());
         });
     if spawned.is_err() {
         PUMPING.store(false, Ordering::SeqCst);
@@ -202,6 +206,13 @@ pub fn ask(ctx: &Ctx, request: &str) {
 pub fn answer(yes: bool) {
     if let Some(p) = PILOT.get() {
         p.answer(yes);
+    }
+}
+
+/// The same, but only for the question with these words.
+pub fn answer_to(question: &str, yes: bool) {
+    if let Some(p) = PILOT.get() {
+        p.answer_to(question, yes);
     }
 }
 

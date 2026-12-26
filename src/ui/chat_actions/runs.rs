@@ -6,16 +6,18 @@ use std::time::Instant;
 
 use dioxus::core::Task;
 use dioxus::prelude::*;
-use tokio::sync::oneshot;
 
 use super::commands::Going;
 use crate::agent::run::Decision;
+use crate::agent::shell;
 use crate::config::code_strings as text;
 use crate::online::ran::{self, Ran};
 use crate::online::web::Looking;
+use crate::state::session::asks::{self, Ask, Kind, Who};
 use crate::state::session::Target;
 use crate::state::stream::Partial;
 use crate::state::{versions, Ctx};
+use crate::ui::chat_actions::commands::installs;
 use crate::ui::chat_panels::metrics_bar::Live;
 use crate::ui::pages::chat_support::keep_stopped;
 
@@ -43,8 +45,6 @@ pub struct Runs {
     errors: Signal<HashMap<String, String>>,
     /// The chat whose stored messages changed last, and a counter so repeats are noticed.
     saved: Signal<(String, u32)>,
-    /// Who waits for a yes to a command, by chat.
-    asks: Signal<HashMap<String, oneshot::Sender<Decision>>>,
 }
 
 fn started() -> Reply {
@@ -62,7 +62,6 @@ impl Runs {
             tasks: Signal::new(HashMap::new()),
             errors: Signal::new(HashMap::new()),
             saved: Signal::new((String::new(), 0)),
-            asks: Signal::new(HashMap::new()),
         }
     }
 
@@ -130,31 +129,28 @@ impl Runs {
     }
 
     /// Shows a command and waits for the answer.
-    pub async fn ask(mut self, chat: &str, going: Going) -> Decision {
-        let (tx, rx) = oneshot::channel();
-        self.asks.write().insert(chat.to_string(), tx);
-        let what = match going.about.is_empty() {
-            true => going.line.clone(),
-            false => going.about.clone(),
+    pub async fn ask(self, chat: &str, going: Going) -> Decision {
+        let title = match going.about.is_empty() {
+            true => text::ASK_RUN,
+            false => going.about.as_str(),
+        };
+        let go = Target::Chat(chat.to_string()).to_string();
+        let kind = Kind::Leave {
+            always: Some(text::ALWAYS_THIS),
+        };
+        let ask = Ask {
+            command: true,
+            hint: hint(&going.line),
+            ..Ask::new(Who::Aureo, kind, &go, title, &going.line)
         };
         self.update(chat, |r| r.going = Some(going));
-        let go = Target::Chat(chat.to_string()).to_string();
-        crate::platform::notify_done(text::NOTIFY_APPROVAL, &what, &go);
-        let said = rx.await.unwrap_or(Decision::Reject);
+        let said = asks::ask(ask).await;
         self.update(chat, |r| r.going = None);
         said
     }
 
-    pub fn answer(mut self, chat: &str, said: Decision) {
-        let waiting = self.asks.write().remove(chat);
-        if let Some(tx) = waiting {
-            let _ = tx.send(said);
-        }
-    }
-
     fn end(mut self, chat: &str) {
         self.tasks.write().remove(chat);
-        self.asks.write().remove(chat);
         if self.replies.write().remove(chat).is_some() {
             crate::platform::reply_stopped();
         }
@@ -205,5 +201,17 @@ impl Runs {
 
     fn reply_now(&self, chat: &str) -> Option<Partial> {
         self.replies.peek().get(chat)?.partial.clone()
+    }
+}
+
+/// What to know before a command of a chat runs.
+fn hint(line: &str) -> String {
+    let place = match shell::ready() {
+        true => text::ASK_CHAT_HINT,
+        false => text::ASK_SETUP_HINT,
+    };
+    match installs(line) {
+        Some(names) => format!("{} {names}. {place}", text::ASK_INSTALLS),
+        None => place.to_string(),
     }
 }

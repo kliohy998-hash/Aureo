@@ -54,20 +54,14 @@ pub fn StepList(steps: Vec<Step>) -> Element {
     }
 }
 
+/// A question that takes words. Those for a yes stand in the corner.
 #[component]
 pub fn AskCard(question: Question) -> Element {
     rsx! {
         div { class: "approval pilot-ask", role: "alertdialog", "aria-label": "{question.text}",
             div { class: "approval-head", strong { "{question.text}" } }
-            if question.confirm {
-                div { class: "approval-actions",
-                    button { class: "outline", onclick: move |_| pilot::answer(false), if question.offer { "{text::NOT_NOW}" } else { "{text::CANCEL}" } }
-                    button { class: "primary", onclick: move |_| pilot::answer(true), if question.offer { "{text::OPEN}" } else { "{text::ALLOW}" } }
-                }
-            } else {
-                for option in question.options {
-                    { let words = option.clone(); rsx! { button { key: "{option}", class: "sheet-row", onclick: move |_| pilot::reply(&words), "{option}" } } }
-                }
+            for option in question.options {
+                { let words = option.clone(); rsx! { button { key: "{option}", class: "sheet-row", onclick: move |_| pilot::reply(&words), "{option}" } } }
             }
         }
     }

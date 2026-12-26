@@ -4,7 +4,6 @@ use std::path::PathBuf;
 
 use dioxus::prelude::*;
 
-use crate::agent::run::Decision;
 use crate::online::web::{sites, Looking};
 use crate::online::{content, ran};
 
@@ -239,7 +238,6 @@ pub fn MessageList(
     going: Option<Going>,
     /// A web search of the reply in progress.
     looking: Option<Looking>,
-    on_answer: EventHandler<Decision>,
     dir: PathBuf,
     status: Option<&'static str>,
     on_sources: EventHandler<Vec<(String, String)>>,
@@ -346,7 +344,7 @@ pub fn MessageList(
                         Said { content: p.text.clone(), sources: ran::sources(&p.text), thoughts: if show_thinking { p.reasoning.clone() } else { String::new() }, since }
                         if let Some(now) = looking.clone() { LookingLine { now } }
                         if quiet(&p, show_thinking) && status.is_none() && looking.is_none() && going.is_none() { Busy { label: strings::THINKING } }
-                        if let Some(g) = going { GoingStep { going: g, on_answer } }
+                        if let Some(g) = going { GoingStep { going: g } }
                         if let Some(s) = status { Busy { label: s } }
                         if let Some(l) = live { MetricsBar { live: l } }
                     }

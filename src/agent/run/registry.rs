@@ -9,7 +9,7 @@ use super::{lock, stamp, Decision, Job, Live, Run, Verdict};
 use crate::agent::{jobs, protocol};
 use crate::config::code_strings as text;
 use crate::markdown::gist;
-use crate::state::session::Target;
+use crate::state::session::{asks, Target};
 use crate::state::Ctx;
 use crate::storage::repos::code::{self, Kind, Place};
 
@@ -187,8 +187,8 @@ pub fn clash(at: &Place, paths: &[&str]) -> bool {
 }
 
 pub fn answer(at: &Place, decision: Decision) {
-    if let Some(tx) = find(at).and_then(|r| lock(&r.answer).take()) {
-        let _ = tx.send(decision);
+    if let Some(run) = find(at) {
+        asks::decide_at(&run.go, decision);
     }
 }
 

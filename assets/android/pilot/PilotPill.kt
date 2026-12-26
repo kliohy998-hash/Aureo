@@ -47,6 +47,8 @@ object PilotPill {
             return
         }
         answers?.visibility = View.GONE
+        // It may have been out of sight for a question that the app itself showed.
+        if (view?.visibility == View.GONE) veil()
         apply()
         Pilot.main.postDelayed(away, life(state, text))
     }
@@ -83,6 +85,7 @@ object PilotPill {
         no?.setText(if (offer) R.string.pilot_not_now else R.string.pilot_cancel)
         stop?.visibility = View.GONE
         line?.maxLines = 6
+        veil()
         return true
     }
 
@@ -101,10 +104,10 @@ object PilotPill {
         mark?.level = value
     }
 
-    /** Out of sight while the Pilot page is in front, which shows the same and more. */
+    /** Out of sight while the Pilot page is in front, which shows the same and more; and a question while the app is. */
     fun veil() {
         place()
-        view?.visibility = if (Pilot.watched()) View.GONE else View.VISIBLE
+        view?.visibility = if (Pilot.watched() || Pilot.atHome() && asks()) View.GONE else View.VISIBLE
     }
 
     fun remove() {

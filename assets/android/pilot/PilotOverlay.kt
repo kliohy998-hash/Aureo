@@ -7,6 +7,7 @@ import android.graphics.PixelFormat
 import android.graphics.Point
 import android.graphics.Rect
 import android.os.Build
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
@@ -123,6 +124,11 @@ object PilotOverlay {
         update(view, p)
     }
 
+    @Volatile private var lastGesture = 0L
+
+    /** A press right now may come from a gesture of ours, on a notification that slid in under it. */
+    fun gesturing() = lastGesture == Long.MAX_VALUE || lastGesture != 0L && SystemClock.elapsedRealtime() - lastGesture < 500L
+
     /**
      * Runs a gesture with our own windows letting every touch through, and out of sight where they
      * cover the path. So a gesture of ours can never press Allow or Stop.
@@ -130,6 +136,7 @@ object PilotOverlay {
     fun <T> aside(path: Rect, from: Point, gesture: () -> T): T {
         busy.lock()
         try {
+            lastGesture = Long.MAX_VALUE
             Pilot.onMain {
                 views().forEach {
                     if (covers(it, path)) it.visibility = View.INVISIBLE
@@ -141,6 +148,7 @@ object PilotOverlay {
             Thread.sleep(80)
             return gesture()
         } finally {
+            lastGesture = SystemClock.elapsedRealtime()
             restore()
             busy.unlock()
         }

@@ -73,6 +73,7 @@ object Pilot {
             inFront = front
             if (front) screen = java.lang.ref.WeakReference(a)
             PilotPill.veil()
+            PilotAsks.sync()
         }
 
         override fun onActivityResumed(a: Activity) = turn(a, true)
@@ -136,6 +137,7 @@ object Pilot {
             "tiles" -> { ReachRoutines.set(app, d.getJSONArray("list")); none }
             "add_tile" -> { addTile(); none }
             "replies" -> PilotNotice.replies()
+            "asks" -> { val all = d.getJSONArray("list"); onMain { PilotAsks.set(all) }; none }
             "try_install" -> PilotTrial.install(d.getString("path"))
             "try_state" -> PilotTrial.state(d.getString("package"))
             "try_open" -> PilotTrial.open(d.getString("package"))
@@ -173,8 +175,8 @@ object Pilot {
                 val text = d.getString("text")
                 val offer = d.optBoolean("offer")
                 val keep = d.optBoolean("keep")
-                // The page shows it itself, and what can wait does not turn the service on.
-                if (PilotSwitch.may() && PilotService.instance == null && (watched() || keep)) return none
+                // The app shows it itself, and what can wait does not turn the service on.
+                if (PilotService.instance == null && (atHome() || PilotSwitch.may() && keep)) return none
                 needService()
                 // Never while a gesture of ours is on its way: it must not land on Allow.
                 if (PilotOverlay.calm { onMain { PilotPill.confirm(text, offer, keep) } } != true) {

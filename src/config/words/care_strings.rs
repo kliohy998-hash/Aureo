@@ -176,3 +176,23 @@ pub const FILES_LATER: &str = "Not now";
 pub const FILES_GIVEN: &str = "Swift can save files now";
 /// Told to the model.
 pub const NO_FILES_ACCESS: &str = "Android does not let Aureo write in this folder. No other command or path gets around it, so stop here and tell the person to turn on \u{201c}All files access\u{201d} for Aureo in Android\u{2019}s settings, then to continue.";
+
+/// Who asks, on a card and on a notification.
+pub const ASKS_AUREO: &str = "Aureo";
+pub const ASKS_SWIFT: &str = "Swift";
+pub const ASKS_FLORA: &str = "Flora";
+pub const ASK_CANCEL: &str = "Cancel";
+pub const ASK_ALWAYS: &str = "Always allow";
+pub const ASK_ALLOW: &str = "Allow";
+pub const ASK_GO: &str = "Go to";
+pub const ASK_ANSWER: &str = "Answer";
+pub const ASK_WAITS: &str = "Waits for your answer";
+
+/// Allowing everything in one go.
+pub const PERM_ALL: &str = "Allow all, one by one";
+pub const PERM_STOP: &str = "Stop asking";
+pub const PERM_ALL_HINT: &str =
+    "Android shows each one. Allow it, then come back, and the next opens by itself.";
+pub const OB_PERM_TITLE: &str = "Permissions";
+pub const OB_PERM_BODY: &str =
+    "Allow what you want to use. You can skip any of them and change it later in Settings.";

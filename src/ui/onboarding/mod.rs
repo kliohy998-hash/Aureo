@@ -1,4 +1,4 @@
-//! First-run flow: welcome, device, name and photo, done.
+//! First-run flow: welcome, device, name and photo, permissions, done.
 
 mod photo;
 mod steps;
@@ -12,6 +12,7 @@ use crate::state::session::{Profile, ProfileStore};
 use crate::state::Ctx;
 use crate::ui::components::logo::Logo;
 
+/// The last slide where there is nothing to allow, as on a computer.
 const LAST: usize = 3;
 const NAME_STEP: usize = 2;
 
@@ -45,13 +46,16 @@ pub fn Onboarding(ctx: Ctx, mut profile: ProfileStore) -> Element {
     let photo = use_signal(|| None::<String>);
     let mut error = use_signal(|| false);
 
+    let phone = use_hook(|| crate::pilot::access().is_some());
+    let last = LAST + usize::from(phone);
+
     let mut open = move |to: usize| {
-        let (at, missing) = reach(to, !name().trim().is_empty());
+        let (at, missing) = reach(to, last, !name().trim().is_empty());
         // Coming to the name slide is no mistake yet; trying to leave it without a name is.
         error.set(missing && step() == NAME_STEP);
         step.set(at);
     };
-    let mut go = move |delta: i32| open((step() as i32 + delta).clamp(0, LAST as i32) as usize);
+    let mut go = move |delta: i32| open((step() as i32 + delta).clamp(0, last as i32) as usize);
     use_hook(|| {
         spawn(async move {
             let mut ev = document::eval(SWIPE_JS);
@@ -87,12 +91,13 @@ pub fn Onboarding(ctx: Ctx, mut profile: ProfileStore) -> Element {
                     {steps::welcome()}
                     {steps::device(&device_name, &device_id)}
                     {steps::profile(preview.clone(), name, photo, error(), EventHandler::new(move |()| go(1)))}
+                    if phone { {steps::permissions()} }
                     {steps::done(&preview)}
                 }
             }
             div { class: "ob-foot",
                 div { class: "ob-dots",
-                    for i in 0..=LAST {
+                    for i in 0..=last {
                         button {
                             key: "{i}",
                             class: if i == step() { "ob-dot on" } else { "ob-dot" },
@@ -102,7 +107,7 @@ pub fn Onboarding(ctx: Ctx, mut profile: ProfileStore) -> Element {
                         }
                     }
                 }
-                if step() == LAST {
+                if step() == last {
                     button { class: "primary", onclick: finish, "{strings::OB_START}" }
                 }
             }
@@ -111,9 +116,9 @@ pub fn Onboarding(ctx: Ctx, mut profile: ProfileStore) -> Element {
 }
 
 /// The slide that opens when `to` is asked for, and whether the name still stands in the way.
-fn reach(to: usize, named: bool) -> (usize, bool) {
+fn reach(to: usize, last: usize, named: bool) -> (usize, bool) {
     let missing = to > NAME_STEP && !named;
-    (if missing { NAME_STEP } else { to.min(LAST) }, missing)
+    (if missing { NAME_STEP } else { to.min(last) }, missing)
 }
 
 /// Brand mark used on the welcome slide.
@@ -127,10 +132,12 @@ mod tests {
 
     #[test]
     fn nobody_gets_past_the_name_slide_without_a_name() {
-        assert_eq!(reach(1, false), (1, false));
-        assert_eq!(reach(NAME_STEP, false), (NAME_STEP, false));
-        assert_eq!(reach(LAST, false), (NAME_STEP, true));
-        assert_eq!(reach(LAST, true), (LAST, false));
-        assert_eq!(reach(LAST + 5, true), (LAST, false));
+        assert_eq!(reach(1, LAST, false), (1, false));
+        assert_eq!(reach(NAME_STEP, LAST, false), (NAME_STEP, false));
+        assert_eq!(reach(LAST, LAST, false), (NAME_STEP, true));
+        assert_eq!(reach(LAST, LAST, true), (LAST, false));
+        assert_eq!(reach(LAST + 5, LAST, true), (LAST, false));
+        // With the permissions there is one more.
+        assert_eq!(reach(LAST + 5, LAST + 1, true), (LAST + 1, false));
     }
 }

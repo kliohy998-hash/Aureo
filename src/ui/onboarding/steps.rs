@@ -1,11 +1,12 @@
-//! The four onboarding slides.
+//! The onboarding slides.
 
 use dioxus::prelude::*;
 
 use super::photo::PhotoEditor;
-use crate::config::strings;
+use crate::config::{care_strings as care, strings};
 use crate::state::session::Profile;
 use crate::ui::components::avatar::Avatar;
+use crate::ui::settings::permissions::PermissionList;
 
 /// Slide 1.
 pub fn welcome() -> Element {
@@ -54,7 +55,18 @@ pub fn profile(
     }
 }
 
-/// Slide 4.
+/// Slide 4, on a phone: everything the app may use.
+pub fn permissions() -> Element {
+    rsx! {
+        section { class: "ob-slide scroll ob-perms",
+            h1 { "{care::OB_PERM_TITLE}" }
+            p { class: "muted", "{care::OB_PERM_BODY}" }
+            div { class: "ob-perm-list", PermissionList { first: true } }
+        }
+    }
+}
+
+/// The last slide.
 pub fn done(p: &Profile) -> Element {
     rsx! {
         section { class: "ob-slide",

@@ -37,6 +37,8 @@ pub const PRIVATE: &str = "Hidden (private)";
 pub const NO_SECRET_FIELD: &str = "I never type into password, code or PIN fields.";
 pub const NO_SECRET_WORDS: &str = "I do not pass on codes or passwords.";
 pub const NO_RESET: &str = "I will not reset or wipe the phone.";
+pub const NO_SELF_ALLOW: &str =
+    "Only you can answer what this app asks. I never press Allow for you.";
 pub const NO_SELF_OFF: &str = "I will not switch myself off or remove myself.";
 pub const NO_VAULT: &str = "I stay out of password and authenticator apps.";
 pub const NO_PAY_STEP: &str = "The last step of a payment is yours.";
