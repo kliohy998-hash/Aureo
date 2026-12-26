@@ -58,8 +58,14 @@ object PilotSwitch {
         }
     }
 
+    @Volatile private var worked = 0L
+
+    /** Something goes on between the person and the pilot. */
+    fun busy() = wanted && SystemClock.elapsedRealtime() - worked < FORGOTTEN_MS
+
     /** A task goes on. */
     fun working() {
+        worked = SystemClock.elapsedRealtime()
         wanted = true
         after(FORGOTTEN_MS)
     }

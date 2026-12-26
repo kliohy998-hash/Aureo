@@ -59,6 +59,16 @@ object PilotEars {
             Pilot.main.post { PilotPill.show("failed", Pilot.app.getString(R.string.pilot_no_mic)) }
             return
         }
+        if (PilotLine.on) {
+            Pilot.main.post {
+                if (called) PilotCall.take()
+                // Beside a task the open line hears everything anyway.
+                if (beside) return@post
+                PilotVoice.silence()
+                PilotLine.await(false)
+            }
+            return
+        }
         Pilot.main.post {
             if (listening) {
                 if (called) PilotCall.take()
@@ -87,7 +97,7 @@ object PilotEars {
     }
 
     /** Stops without a word: whoever asked for it knows. */
-    fun busy() = listening
+    fun busy() = listening || PilotLine.on
 
     fun stop() {
         Pilot.main.post { quiet() }
@@ -99,6 +109,7 @@ object PilotEars {
             val was = listening
             quiet()
             drop()
+            PilotLine.close()
             if (was) {
                 Pilot.push("silence")
                 if (!beside) PilotPill.remove()
@@ -108,6 +119,7 @@ object PilotEars {
 
     /** Main thread only. */
     fun quiet() {
+        if (PilotLine.on) PilotLine.rest()
         turn++
         listening = false
         watchdog?.let { Pilot.main.removeCallbacks(it) }

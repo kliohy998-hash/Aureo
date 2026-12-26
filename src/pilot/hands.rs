@@ -91,6 +91,10 @@ pub struct Access {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Event {
     Wake,
+    /// The same, by saying its name.
+    Called,
+    /// The line that stays open for the whole conversation was closed by the phone.
+    Line(bool),
     /// A voice was heard while it was speaking, so it fell silent and listens.
     Cut,
     /// The microphone is on, whoever asked for it.
@@ -119,6 +123,8 @@ impl Event {
         let text = |key: &str| v[key].as_str().unwrap_or_default().to_string();
         match v["kind"].as_str().unwrap_or_default() {
             "wake" => Self::Wake,
+            "called" => Self::Called,
+            "line" => Self::Line(v["on"].as_bool().unwrap_or(false)),
             "cut" => Self::Cut,
             "listening" => Self::Listening,
             "partial" => Self::Partial(text("text")),

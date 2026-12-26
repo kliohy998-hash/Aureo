@@ -1,11 +1,14 @@
 //! The microphone and the voice in turn: listening goes on while a task runs, never over a
 //! song or its own voice, and what was cut off can be said to its end.
 
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 
 use super::super::{lock, Pilot, Shared};
+use crate::pilot::brain::Stop;
+use crate::pilot::live::Choices;
 
 /// Rounds of listening without a word before the conversation is over.
 const QUIET: u8 = 3;
@@ -16,6 +19,10 @@ const SHORT: Duration = Duration::from_millis(700);
 const SHORTS: u8 = 4;
 /// A song or a call that was just begun takes a moment before it can be heard.
 const REST: Duration = Duration::from_secs(8);
+/// New words come at least this often while somebody speaks.
+const TALKING: Duration = Duration::from_millis(2_500);
+/// Longest a task waits for somebody to finish the sentence.
+const LISTENS: Duration = Duration::from_secs(12);
 /// About how long one spoken character takes.
 pub(in crate::pilot::run) const PER_LETTER: Duration = Duration::from_millis(65);
 /// Something cut off is still worth saying this long.
@@ -25,6 +32,12 @@ const FRESH: Duration = Duration::from_secs(120);
 pub struct Mic {
     /// The person chose to go on talking, so it stays open while a task runs.
     pub open: bool,
+    /// It was called by its name, so the conversation goes on as if that had been chosen.
+    pub called: bool,
+    /// One line is open for the whole conversation: everything is heard at any time.
+    pub line: bool,
+    /// The person is speaking right now, as far as is known, until then.
+    talking: Option<Instant>,
     /// It is left closed: refused, broken, or the person has said all.
     pub shut: bool,
     /// A sound cut the voice off, and no words came yet.
@@ -63,6 +76,15 @@ impl Mic {
     /// The person may cut in by speaking.
     pub fn may_cut(&self) -> bool {
         self.open && !self.shut && !self.jumpy
+    }
+
+    /// Words are coming in, or `false`: the sentence is over.
+    pub fn talks(&mut self, on: bool) {
+        self.talking = on.then(|| Instant::now() + TALKING);
+    }
+
+    pub fn is_talked_to(&self) -> bool {
+        self.talking.is_some_and(|until| Instant::now() < until)
     }
 
     fn listens(&self) -> bool {
@@ -140,6 +162,50 @@ impl Pilot {
         true
     }
 
+    /// The conversation goes on after an answer: chosen in the settings, or begun by its name.
+    pub(in crate::pilot::run) fn talks_on(&self) -> bool {
+        Choices::load(&self.ctx).follow_up || lock(&self.shared).mic.called
+    }
+
+    /// Opens one line for the whole conversation. `false` when this phone listens in rounds;
+    /// where it could but not right now, it is tried again later.
+    pub(in crate::pilot::run) fn open_line(&self) -> bool {
+        if lock(&self.shared).mic.line {
+            return true;
+        }
+        let told = self.hands.call("line", json!({ "on": true }));
+        let told = told.unwrap_or(Value::Null);
+        let on = told["on"].as_bool() == Some(true);
+        self.change(|s| {
+            s.mic.line = on;
+            s.live.ears |= on;
+        });
+        on || told["fits"].as_bool() == Some(true)
+    }
+
+    /// The conversation is over.
+    pub(in crate::pilot::run) fn close_line(&self) {
+        let was = {
+            let mut s = lock(&self.shared);
+            s.mic.called = false;
+            s.mic.talks(false);
+            s.live.ears = false;
+            std::mem::take(&mut s.mic.line)
+        };
+        if was {
+            let _ = self.hands.call("line", json!({ "on": false }));
+        }
+    }
+
+    /// Lets the person finish the sentence before the next step is done: it may change it.
+    pub(in crate::pilot::run) fn let_talk(&self, run: &Arc<Stop>) {
+        let began = Instant::now();
+        let talks = || lock(&self.shared).mic.is_talked_to();
+        while !run.is_stopped() && began.elapsed() < LISTENS && talks() {
+            std::thread::sleep(Duration::from_millis(30));
+        }
+    }
+
     /// Closes the microphone before something is to be heard on the phone.
     pub(in crate::pilot::run) fn rest_ears(&self) {
         let _voice = lock(&self.voice);
@@ -159,9 +225,12 @@ impl Pilot {
             let s = lock(&self.shared);
             let due = s.run.is_some() && s.speaking == 0 && s.listen_by.is_none();
             let mic = &s.mic;
-            if !due || !mic.open || mic.shut || mic.listens() || mic.rests() {
+            if !due || !mic.open || mic.shut || mic.line || mic.listens() || mic.rests() {
                 return;
             }
+        }
+        if self.open_line() {
+            return;
         }
         // Not over a song, in a call or a meeting, nor through a dark screen.
         let phone = self.hands.call("state", json!({})).unwrap_or(Value::Null);

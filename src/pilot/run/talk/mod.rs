@@ -18,7 +18,7 @@ use crate::pilot::brain::Stop;
 use crate::pilot::command::instant::{bare, instant};
 use crate::pilot::command::plain::{quick, Around};
 use crate::pilot::command::{label, App, Command};
-use crate::pilot::live::{Choices, State};
+use crate::pilot::live::State;
 use crate::pilot::tongue::{self, strings as said};
 use crate::state::now_secs;
 
@@ -134,6 +134,7 @@ impl Pilot {
         match meant {
             Aside::Bye if running && !is_enough(words) => {
                 // The work is not to be given up, only the talking.
+                self.close_line();
                 self.change(|s| s.mic.shut = true);
                 self.chat(tongue.pick(said::OKAY));
                 true
@@ -177,7 +178,7 @@ impl Pilot {
                 let rest = lock(&self.shared).take_unsaid();
                 if let Some(rest) = &rest {
                     self.speak(rest);
-                    if Choices::load(&self.ctx).follow_up {
+                    if self.talks_on() {
                         self.keep_listening();
                     }
                 }

@@ -145,6 +145,14 @@ object AureoVoice {
         talk?.let { if (it.who == who) end(it, false) }
     }
 
+    /** How loud it speaks from now on, from 0 to 1, without a break. The phone's own voice cannot do that. */
+    fun lower(to: Float) {
+        loudness = to
+        talk?.out?.loud(to)
+    }
+
+    @Volatile private var loudness = 1f
+
     /** The person stops it from outside; whoever waits for the end hears of it. */
     @Synchronized
     fun quit() {
@@ -301,7 +309,7 @@ object AureoVoice {
                     while (!t.over && AureoVoicePhone.busy()) Thread.sleep(20)
                     if (out == null) lead(t, item.sound)
                     if (t.over) break
-                    val to = out ?: AureoVoiceOut(item.sound.rate, t.pitch, { t.over }, { t.begun() }).also { t.out = it }
+                    val to = out ?: AureoVoiceOut(item.sound.rate, t.pitch, { t.over }, { t.begun() }).also { t.out = it; it.loud(loudness) }
                     to.silence(rest)
                     to.write(item.sound.pcm) { t.waiting.addAndGet(-it.toLong()) }
                     rest = (item.rest / t.rate).toInt()

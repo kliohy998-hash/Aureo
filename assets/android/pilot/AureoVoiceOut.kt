@@ -87,6 +87,14 @@ class AureoVoiceOut(private val rate: Int, pitch: Float, private val over: () ->
         }
     }
 
+    /** From any thread. */
+    fun loud(to: Float) {
+        try {
+            track.setVolume(to)
+        } catch (e: IllegalStateException) {
+        }
+    }
+
     /** From any thread: silent now. The player closes the line afterwards. */
     fun cut() {
         try {

@@ -24,7 +24,7 @@ use crate::storage::repos::memory::Origin;
 use crate::storage::repos::settings;
 
 /// Model turns for one request.
-pub(super) const MAX_TURNS: usize = 40;
+pub(super) const MAX_TURNS: usize = 60;
 /// Turns in a row without one command before giving up.
 const MAX_BLANKS: usize = 3;
 /// Tries for a reply that does not come at all, and the wait before the next one.
@@ -158,7 +158,10 @@ impl Task {
         }
         Self {
             run: run.clone(),
-            choices: Choices::load(&pilot.ctx),
+            choices: Choices {
+                follow_up: pilot.talks_on(),
+                ..Choices::load(&pilot.ctx)
+            },
             request: request.to_string(),
             said: vec![request.to_string()],
             log: Vec::new(),
@@ -364,6 +367,9 @@ impl Pilot {
     pub(super) fn work(self: &Arc<Self>, run: &Arc<Stop>, request: &str, known: Option<Command>) {
         let mut task = Task::new(self, run, request);
         lock(&self.shared).mic.open = task.choices.follow_up;
+        if task.choices.follow_up {
+            self.open_line();
+        }
         let quick = known.or_else(|| self.plainly(request, &task.apps));
         let mut plain = quick.is_some();
         if !plain {

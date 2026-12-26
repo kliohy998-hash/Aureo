@@ -225,6 +225,7 @@ impl Pilot {
             s.live.question = None;
             s.live.stamp = stamp();
         }
+        self.close_line();
         let _voice = lock(&self.voice);
         let _ = self.hands.call("hush", json!({}));
         let _ = self
