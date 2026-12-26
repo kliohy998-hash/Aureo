@@ -194,6 +194,9 @@ terminal, `aureo work COMMAND` does the same for any other command.
 | Auto | Works without asking, with the limits below |
 | Plan | Makes a plan first and changes nothing |
 
+Every question for your yes, from the chat, Swift or Flora, comes as a card at the lower right, on whatever page you are. "Always allow"
+is there where the same need not be asked again. While the app is not on the screen, it comes as a notification with the same buttons.
+
 - **On a phone in Auto mode**, commands run without a question. Refused outright are commands that would delete the
   person's own files or a whole project for good, delete a GitHub repository, or read keys.
 - **On a computer in Auto mode**, the agent still asks before risky commands: `git push`, `git reset --hard`,

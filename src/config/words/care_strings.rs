@@ -184,6 +184,7 @@ pub const ASKS_FLORA: &str = "Flora";
 pub const ASK_CANCEL: &str = "Cancel";
 pub const ASK_ALWAYS: &str = "Always allow";
 pub const ASK_ALLOW: &str = "Allow";
+pub const ASK_FOLD: &str = "Decide later";
 pub const ASK_GO: &str = "Go to";
 pub const ASK_ANSWER: &str = "Answer";
 pub const ASK_WAITS: &str = "Waits for your answer";

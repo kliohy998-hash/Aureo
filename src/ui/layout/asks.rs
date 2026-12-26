@@ -49,6 +49,8 @@ pub fn AskCards(
 ) -> Element {
     let mut all = use_signal(asks::list);
     let mut moved = use_signal(Instant::now);
+    // The newest question that was put away.
+    let mut folded = use_signal(|| 0u64);
     use_future(move || async move {
         let mut news = asks::news();
         loop {
@@ -67,19 +69,33 @@ pub fn AskCards(
     }
     let here = here(&ctx, page, current);
     let hers = crate::pilot::snapshot().question.is_some_and(|q| q.work);
-    let shown: Vec<Ask> = all()
+    let mut waiting: Vec<Ask> = all()
         .into_iter()
         .filter(|a| !on_page(a, here.as_ref(), hers))
         .collect();
+    // One after the other. What a tap can settle does not wait behind a question for words.
+    waiting.sort_by_key(|a| a.kind == Kind::Words);
+    let count = waiting.len();
+    let newest = waiting.iter().map(|a| a.id).max().unwrap_or_default();
+    let Some(ask) = waiting.into_iter().next() else {
+        return rsx! {};
+    };
     let decide = move |(id, said): (u64, Decision)| {
         if moved.peek().elapsed() >= SETTLES {
             asks::decide(id, said);
         }
     };
+    // Put away until something new is asked.
+    let small = folded() >= newest;
     rsx! {
-        div { class: "ask-cards",
-            for ask in shown {
-                Card { key: "{ask.id}", ask, on_open, on_decide: decide }
+        div { class: "ask-corner",
+            if small {
+                button { class: "ask-small", onclick: move |_| folded.set(0),
+                    span { class: "ask-dot" }
+                    "{ask.who.name()}: {text::ASK_WAITS}"
+                }
+            } else {
+                Card { key: "{ask.id}", ask, count, on_open, on_decide: decide, on_fold: move |()| folded.set(newest) }
             }
         }
     }
@@ -88,8 +104,11 @@ pub fn AskCards(
 #[component]
 fn Card(
     ask: Ask,
+    /// How many wait, this one included.
+    count: usize,
     on_open: EventHandler<Target>,
     on_decide: EventHandler<(u64, Decision)>,
+    on_fold: EventHandler<()>,
 ) -> Element {
     let id = ask.id;
     let area = match ask.who {
@@ -109,11 +128,15 @@ fn Card(
         _ => (text::ASK_CANCEL, text::ASK_ALLOW),
     };
     rsx! {
-        section { class: "ask-card", role: "alertdialog", "aria-live": "assertive", "aria-label": "{ask.who.name()}: {ask.title} {ask.what}",
-            button { class: "ask-card-who", "aria-label": "{text::ASK_GO} {ask.who.name()}", onclick: move |_| open.call(()),
-                Sign { area }
-                span { class: "grow", "{ask.who.name()}" }
-                Icon { glyph: Glyph::Chevron }
+        div { class: "ask-card", role: "alertdialog", "aria-live": "assertive", "aria-label": "{ask.who.name()}: {ask.title} {ask.what}",
+            div { class: "ask-card-top",
+                button { class: "ask-card-who", "aria-label": "{text::ASK_GO} {ask.who.name()}", onclick: move |_| open.call(()),
+                    Sign { area }
+                    "{ask.who.name()}"
+                    Icon { glyph: Glyph::Chevron }
+                }
+                if count > 1 { span { class: "muted small", "1 {pilot_strings::OF} {count}" } }
+                button { class: "icon", "aria-label": text::ASK_FOLD, title: text::ASK_FOLD, onclick: move |_| on_fold.call(()), Icon { glyph: Glyph::ChevronDown } }
             }
             div { class: "ask-card-body",
                 strong { "{ask.title}" }

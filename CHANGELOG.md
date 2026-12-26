@@ -5,6 +5,22 @@ All changes that people notice are written here. The format follows
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-27
+
+### Added
+
+- **One place for every question.** When Aureo, Swift or Flora needs your yes, a card comes in at the lower right, whatever page is
+  open. Several wait one behind the other, and a card can be put away to decide later.
+- **Allow or Cancel from the notification.** While the app is not on the screen, the same question comes as a notification with its
+  buttons. An answer in one place takes the question away in the other. On a locked phone, only Cancel works without unlocking.
+- **All permissions on the first start,** the accessibility service included. "Allow all, one by one" opens each one after the other,
+  also in Settings > Permissions.
+
+### Changed
+
+- The cards for a yes inside the pages of the chat, Swift and Flora are gone. The one in the corner takes their place.
+- Flora never presses Allow on a question of the app itself, in the app or on its notification.
+
 ## [1.3.0] - 2026-12-26
 
 ### Added
@@ -121,7 +137,8 @@ The first public release.
 - The app's own voice in English and Hindi, which runs on the phone.
 - Memory, backups, usage figures, light and dark themes, a widget and shortcuts.
 
-[Unreleased]: https://github.com/mukeshjena/Aureo/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/mukeshjena/Aureo/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/mukeshjena/Aureo/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/mukeshjena/Aureo/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/mukeshjena/Aureo/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/mukeshjena/Aureo/compare/v1.2.0...v1.2.1
