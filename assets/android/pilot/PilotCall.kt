@@ -44,6 +44,22 @@ object PilotCall {
         return said.substring(name.range.last + 1).trim()
     }
 
+    /** Within a conversation her name stands at the beginning, and "a floor" is a floor. */
+    private val NAMED = listOf(
+        Regex("""^\s*(?:(?:hey|hay|hi|hello|ok|okay|हे|हाय|अरे|हेलो)[\s,.!]+)?(?:flora|florah|फ्लोरा|फ़्लोरा|फलोरा)(?![\p{L}\p{M}])[\s,.!?।]*""", ANY),
+        Regex("""^\s*(?:hey|hay|हे)[\s,.!]+(?:florida|flor|floor|flower|flaura|laura|lora|clora|फ्लोर|लोरा)(?![\p{L}\p{M}])[\s,.!?।]*""", ANY),
+    )
+
+    fun names(said: String) = NAMED.any { it.containsMatchIn(said) }
+
+    /** What is asked for within a conversation, without her name. */
+    fun request(said: String): String {
+        val name = NAMED.firstNotNullOfOrNull { it.find(said) } ?: return said.trim()
+        return said.substring(name.range.last + 1).trim()
+    }
+
+    fun wanted() = wanted
+
     private val held = java.io.ByteArrayOutputStream()
     @Volatile private var holds = false
 

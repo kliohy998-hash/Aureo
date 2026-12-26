@@ -118,7 +118,7 @@ impl Pilot {
         self.say(&task.run, &words, task.choices.speak);
         self.show_answer(task);
         // The task it stood beside may be over by now.
-        if lock(&self.shared).run.is_none() && task.choices.follow_up {
+        if lock(&self.shared).run.is_none() && self.talks_on() {
             self.keep_listening();
         }
     }

@@ -41,6 +41,10 @@ impl Reading {
                 self.end = Some(End::Stopped);
                 self.over = true;
             }
+            // Somebody who speaks now may want it differently, so nothing more is done meanwhile.
+            if !task.beside && self.end.is_none() {
+                pilot.let_talk(&task.run);
+            }
             // The rest was written before the person said what they said now.
             self.over |= self.end.is_none() && task.out_of_date(pilot);
             if self.over {

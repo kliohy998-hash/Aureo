@@ -29,7 +29,8 @@ object PilotCut {
 
     /** Main thread only. */
     fun start() {
-        if (!Pilot.mayListen() || !AcousticEchoCanceler.isAvailable()) return
+        // The open line hears that better.
+        if (PilotLine.on || !Pilot.mayListen() || !AcousticEchoCanceler.isAvailable()) return
         val mine = ++turn
         thread(name = "pilot-cut", isDaemon = true) {
             val words = try {

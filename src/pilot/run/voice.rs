@@ -52,7 +52,7 @@ impl Pilot {
         s.speaking += 1;
         // The phone never listens to its own voice.
         s.mic.closed();
-        s.live.ears = false;
+        s.live.ears = s.mic.line;
         s.saying = Some((words.to_string(), from));
         s.said_by = Some(from + PER_LETTER * letters);
         s.quiet_at = Some(sure + SURELY + SLOWEST * letters);
@@ -113,7 +113,7 @@ impl Pilot {
         self.mind();
         self.keep_ears();
         let _voice = lock(&self.voice);
-        let soft;
+        let (soft, talk);
         let question = {
             let mut s = lock(&self.shared);
             let due = s
@@ -125,9 +125,14 @@ impl Pilot {
             s.listen_by = None;
             s.speaking = 0;
             s.mic.began();
+            // A question that anybody may be asked is no conversation yet.
+            talk = s.mic.called || s.mic.open;
             soft = s.patience.is_some() || s.run.is_some();
             s.live.question.clone().filter(|q| q.confirm)
         };
+        if talk {
+            self.open_line();
+        }
         // Within a conversation nobody has to be told that nothing was heard.
         let _ = self.hands.call("listen", json!({ "soft": soft }));
         // Listening takes the pill over; the buttons come back.
@@ -197,7 +202,7 @@ impl Pilot {
                 s.listen_by = None;
                 s.speaking = 0;
                 s.mic.closed();
-                s.live.ears = false;
+                s.live.ears = s.mic.line;
                 s.live.stamp = crate::agent::run::stamp();
             }
         }
@@ -217,6 +222,15 @@ impl Pilot {
                     s.live.state = State::Listening;
                 }
             }),
+            Event::Called => self.change(|s| {
+                s.mic.called = true;
+                s.mic.open |= s.run.is_some();
+            }),
+            Event::Line(on) => self.change(|s| {
+                s.mic.line = on;
+                s.mic.talks(false);
+                s.live.ears = on;
+            }),
             Event::Cut => {
                 self.on_event(Event::Wake);
                 lock(&self.shared).mic.startled = true;
@@ -229,12 +243,16 @@ impl Pilot {
                     s.live.state = State::Listening;
                 }
             }),
-            Event::Partial(words) => self.change(|s| s.live.heard = words),
+            Event::Partial(words) => self.change(|s| {
+                s.mic.talks(true);
+                s.live.heard = words;
+            }),
             Event::Heard(words) => self.heard(&words),
             Event::Silence => {
                 self.change(|s| {
                     s.mic.ended(false);
-                    s.live.ears = false;
+                    s.mic.talks(false);
+                    s.live.ears = s.mic.line;
                     s.live.heard.clear();
                 });
                 self.silence();
@@ -295,6 +313,7 @@ impl Pilot {
         match question {
             Some(q) => self.put(&q),
             None if idle => {
+                self.close_line();
                 let data = json!({"state": State::Idle.word(), "text": ""});
                 let _ = self.hands.call("show", data);
             }

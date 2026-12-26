@@ -93,6 +93,28 @@ def call_model():
 
 
 call_model()
+
+# Tells when somebody speaks, for the conversation with Flora (Silero VAD, MIT).
+VAD_FROM = 'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.int8.onnx'
+VAD_SUM = 'c36d490aff5ab924ca6c7aeec4d8f6bd3d22db6fa17611b9c5b17eae58ac3a20'
+
+
+def ears_model():
+    kept = os.path.join('target', 'aureo-voice', 'silero_vad.int8.onnx')
+    data = b''
+    if os.path.exists(kept):
+        with open(kept, 'rb') as f:
+            data = f.read()
+    if total(data) != VAD_SUM:
+        with urllib.request.urlopen(VAD_FROM, timeout=120) as r:
+            data = r.read()
+        assert total(data) == VAD_SUM, 'the model is not the one expected'
+        keep(kept, data)
+    keep(os.path.join(main, 'assets', 'aureo', 'call', 'vad.onnx'), data)
+
+
+ears_model()
+keep(os.path.join(main, 'kotlin', 'com', 'k2fsa', 'sherpa', 'onnx', 'SherpaVad.kt'), read('assets/android/voice/SherpaVad.kt'))
 keep(os.path.join(main, 'kotlin', 'com', 'k2fsa', 'sherpa', 'onnx', 'SherpaKws.kt'), read('assets/android/voice/SherpaKws.kt'))
 
 s = read(wa)

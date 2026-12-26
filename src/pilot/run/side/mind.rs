@@ -377,7 +377,7 @@ impl Pilot {
         if choices.speak && !hush {
             self.speak(&words);
             // The microphone opens by itself only for someone who chose that.
-            if question.is_some() && choices.follow_up {
+            if question.is_some() && self.talks_on() {
                 self.listen_soon();
             }
         }

@@ -324,6 +324,10 @@ Android's settings. The floating button is drawn by the service and keeps it on.
   or a widget.
 - "Hey Flora", off by default: a small model on the phone listens for these two words while the phone is unlocked.
   Say the request in the same breath: "Hey Flora, open YouTube". Android shows the microphone sign all the while.
+- **A conversation in both directions**, after "Hey Flora" or with "Keep listening" (Android 13 and later). The microphone stays open
+  while Flora thinks, works and talks, so nothing gets lost between two sentences. Talk over her and she falls silent. Say
+  "no, I meant ..." in the middle of a task: she waits until you are done, then does it your way. It ends after about half a minute of
+  silence, or when you say "stop" or "that's all". While a song or a film is on, begin with her name.
 
 **Routines.** A request with a name runs by itself at a time on chosen weekdays, or when charging begins or ends, the battery is low,
 headphones connect, Wi-Fi connects or disconnects, or you arrive at or leave a place. When the phone is locked, a notification appears and it

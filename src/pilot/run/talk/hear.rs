@@ -85,6 +85,16 @@ impl Shared {
     }
 }
 
+/// A word that is only said again and again, once.
+fn once(words: &str) -> &str {
+    let mut all = words.split([' ', ',', '.', '!']).filter(|w| !w.is_empty());
+    let first = all.next().unwrap_or_default();
+    match all.all(|w| w.eq_ignore_ascii_case(first)) {
+        true => first,
+        false => words,
+    }
+}
+
 impl Pilot {
     /// Typed, or said by someone other than the microphone.
     pub fn request(self: &Arc<Self>, request: &str) {
@@ -96,14 +106,19 @@ impl Pilot {
         let words = words.trim();
         self.change(|s| {
             s.mic.ended(!words.is_empty());
-            s.live.ears = false;
+            s.live.ears = s.mic.line;
             s.live.heard = words.to_string();
         });
         if words.is_empty() {
+            self.change(|s| s.mic.talks(false));
             return self.silence();
         }
         self.take(words, true);
-        self.change(|s| s.live.heard.clear());
+        // Only now that the task knows the words may it go on: not a moment sooner.
+        self.change(|s| {
+            s.mic.talks(false);
+            s.live.heard.clear();
+        });
     }
 
     fn take(self: &Arc<Self>, words: &str, spoken: bool) {
@@ -114,7 +129,8 @@ impl Pilot {
             let s = lock(&self.shared);
             (s.pending.as_ref().map(|p| p.confirm), s.run.is_some())
         };
-        if is_stop(words) {
+        // "And stop", "stop, stop": said over her voice it seldom comes alone.
+        if is_stop(words) || is_stop(untied(words)) || is_stop(once(words)) {
             if running {
                 self.change(|s| s.live.add(true, words));
             }
@@ -423,7 +439,7 @@ impl Pilot {
             }
             _ => return false,
         }
-        if crate::pilot::live::Choices::load(&self.ctx).follow_up {
+        if self.talks_on() {
             self.keep_listening();
         }
         true

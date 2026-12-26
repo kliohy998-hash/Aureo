@@ -5,6 +5,13 @@ object PilotVoice {
     private var speaking = false
     private var mayCut = false
     private var generation = 0
+    /** It can be heard, as opposed to being made ready. */
+    @Volatile private var sounding = false
+    @Volatile private var now = ""
+    @Volatile private var before = ""
+    private var ended = 0L
+    /** How long it lets somebody finish who is in the middle of a sentence. */
+    private const val POLITE_MS = 5_000L
     private var watchdog: Runnable? = null
     /** Sentences said after the one that is being spoken. */
     private val queue = ArrayDeque<Pair<String, Boolean>>()
@@ -31,16 +38,39 @@ object PilotVoice {
             return
         }
         val mine = generation
+        before = if (android.os.SystemClock.elapsedRealtime() - ended < 3_000L) now else ""
+        now = text
         watchdog = Runnable { if (mine == generation) finish() }
         Pilot.main.postDelayed(watchdog!!, (20_000L + text.length * 150L).coerceAtMost(600_000L))
+        speak(text, mine, android.os.SystemClock.elapsedRealtime() + POLITE_MS)
+    }
+
+    private fun speak(text: String, mine: Int, latest: Long) {
+        if (mine != generation) return
+        if (PilotLine.hearing() && android.os.SystemClock.elapsedRealtime() < latest) {
+            Pilot.main.postDelayed({ speak(text, mine, latest) }, 150)
+            return
+        }
         AureoVoice.say(
             Pilot.app, AureoVoice.PILOT, text, fresh = true,
-            started = { if (mine == generation && mayCut) PilotCut.start() },
+            started = {
+                if (mine == generation) {
+                    sounding = true
+                    if (mayCut) PilotCut.start()
+                }
+            },
             done = { if (mine == generation) finish() },
         )
     }
 
     fun busy() = speaking
+
+    fun sounds() = sounding
+
+    fun mayCut() = mayCut
+
+    /** What it says, and what it said just before, which may still hang in the room. */
+    fun words() = "$before $now"
 
     fun stop() {
         Pilot.main.post { hush() }
@@ -64,6 +94,8 @@ object PilotVoice {
         generation++
         PilotCut.stop()
         speaking = false
+        sounding = false
+        ended = android.os.SystemClock.elapsedRealtime()
         watchdog?.let { Pilot.main.removeCallbacks(it) }
         AureoVoice.stop(AureoVoice.PILOT)
     }

@@ -31,7 +31,12 @@ impl Pilot {
     /// Something is there to listen to. The microphone would silence it, so the person is
     /// left to enjoy it and taps when they want something else.
     fn has_sound(&self, task: &Task) -> bool {
-        task.said.iter().any(|s| has(&words(s), SOUNDS))
+        // "Which song won?" is only a question.
+        let asks_for_it = |s: &String| {
+            let all = words(s);
+            has(&all, SOUNDS) && (task.touched || has(&all[..1], SOUNDS))
+        };
+        task.said.iter().any(asks_for_it)
             // While it speaks itself, the sound may be its own.
             || lock(&self.shared).speaking == 0
                 && self
@@ -80,7 +85,7 @@ impl Pilot {
             };
             // Asked before the answer is spoken, which is a sound too.
             let shut = lock(&self.shared).mic.shut;
-            let listen = task.choices.follow_up && !shut && !self.has_sound(&task);
+            let listen = self.talks_on() && !shut && !self.has_sound(&task);
             self.update(&run, |l| {
                 l.reply.clone_from(&words);
                 l.sources = best(&task.sources);

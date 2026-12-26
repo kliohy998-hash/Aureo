@@ -2,6 +2,7 @@
 
 mod between;
 mod desk;
+mod line;
 mod messages;
 mod phone;
 mod talk;
@@ -98,6 +99,10 @@ impl Hands for Phone {
             "apps" => json!({"names": ["WhatsApp", "YouTube"]}),
             "screen" => lock(&self.screen).clone(),
             "words" => json!({"text": "All of the page.\nYour code is 483920"}),
+            "line" => {
+                let can = lock(&self.state)["line"] == true;
+                json!({"on": can && data["on"] == true, "fits": can})
+            }
             "shot" => json!({"image": "data:image/jpeg;base64,QUJD"}),
             "act" => {
                 if let Some(next) = (self.on_act)(&data) {

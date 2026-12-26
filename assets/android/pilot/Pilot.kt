@@ -123,6 +123,11 @@ object Pilot {
             "page" -> { pageOpen = d.getBoolean("open"); onMain { PilotPill.veil() }; none }
             // `soft`: in a conversation, where a silence needs no word about it.
             "listen" -> { PilotSwitch.working(); PilotEars.listen(d.optBoolean("soft"), d.optBoolean("beside")); none }
+            // One line for the whole conversation, where the phone can do that.
+            "line" -> {
+                if (d.getBoolean("on")) JSONObject().put("on", PilotLine.open()).put("fits", PilotLine.fits())
+                else { PilotLine.close(); none }
+            }
             "routines" -> { PilotRoutines.set(app, d.getJSONArray("list")); none }
             "watch" -> { PilotWatch.set(app, d.getJSONArray("cues"), d.optBoolean("wake")); none }
             "here" -> PilotWatch.here(app)
@@ -309,6 +314,7 @@ object Pilot {
         val alone = !brainAlive()
         if (mayListen()) {
             push("wake")
+            if (called) push("called")
             PilotEars.listen(called = called)
         } else {
             push("denied", "what", "mic")

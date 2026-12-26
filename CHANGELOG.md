@@ -5,6 +5,21 @@ All changes that people notice are written here. The format follows
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-26
+
+### Added
+
+- **Flora talks with you in both directions.** One open line for the whole conversation replaces the short rounds of listening. A small
+  model on the phone tells when somebody speaks, her own voice is taken out, and you can talk over her at any time.
+- Correct Flora in the middle of a task. She does nothing more while you speak, and then goes on with what you said.
+- Longer tasks: up to 60 rounds, with a plan of the parts.
+
+### Fixed
+
+- After "Hey Flora" only the first request was heard. The conversation now goes on without the name.
+- With "Keep listening", words between two rounds were lost, and a question about a song or video ended the conversation.
+- Flora no longer begins to talk while you are in the middle of a sentence.
+
 ## [1.2.2] - 2026-12-26
 
 ### Fixed
@@ -106,7 +121,8 @@ The first public release.
 - The app's own voice in English and Hindi, which runs on the phone.
 - Memory, backups, usage figures, light and dark themes, a widget and shortcuts.
 
-[Unreleased]: https://github.com/mukeshjena/Aureo/compare/v1.2.2...HEAD
+[Unreleased]: https://github.com/mukeshjena/Aureo/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/mukeshjena/Aureo/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/mukeshjena/Aureo/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/mukeshjena/Aureo/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/mukeshjena/Aureo/compare/v1.1.0...v1.2.0
