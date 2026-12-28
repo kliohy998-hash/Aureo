@@ -13,7 +13,12 @@ macro_rules! skill {
     };
 }
 
-pub const ALL: [Skill; 54] = [
+pub const ALL: [Skill; 55] = [
+    skill!(
+        "brief",
+        "From a short wish to a full brief",
+        "Makes the whole thing out of a request of a few words, with any technology"
+    ),
     skill!(
         "stack",
         "What to build with",

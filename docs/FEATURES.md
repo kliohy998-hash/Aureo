@@ -203,7 +203,7 @@ is there where the same need not be asked again. While the app is not on the scr
   publishing, `sudo`, stopping programs, secret files, or anything outside the project folder.
 
 ### Skills and house rules
-- 54 built-in skills cover, among others, choosing a stack, Android, Flutter, React Native, .NET, web frameworks, desktop
+- 55 built-in skills cover, among others, turning a short wish into a full brief, choosing a stack, Android, Flutter, React Native, .NET, web frameworks, desktop
   programs, reverse engineering with REA, landing pages, React, APIs, databases, testing, security, accessibility, games,
   shops, slides, spreadsheets, documents and cloning a website. Fitting ones are added automatically, and each can be
   switched off. Projects can bring their own, also from the folders of Claude Code, Codex and

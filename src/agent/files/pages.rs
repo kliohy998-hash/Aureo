@@ -73,6 +73,58 @@ pub fn is_built(ws: &Workspace, page: &str) -> bool {
     UNBUILT.iter().any(|mark| text.contains(mark))
 }
 
+/// Files that show something only through a framework.
+const FRAMED: [&str; 14] = [
+    ".tsx",
+    ".jsx",
+    ".vue",
+    ".svelte",
+    ".astro",
+    ".razor",
+    ".cshtml",
+    ".blade.php",
+    ".erb",
+    ".ejs",
+    ".hbs",
+    ".twig",
+    ".jinja",
+    ".php",
+];
+
+/// Whether changed files belong to a page that only its server can show. Apps for a phone made
+/// with the same languages have none.
+pub fn is_framed(ws: &Workspace, changed: &[String]) -> bool {
+    changed.iter().any(|p| {
+        let low = p.to_lowercase();
+        let style = [".css", ".scss", ".html"].iter().any(|e| low.ends_with(e));
+        let template = low.ends_with(".html") && low.contains("templates/");
+        let framed =
+            FRAMED.iter().any(|e| low.ends_with(e)) || template || style && is_built(ws, p);
+        framed && ws.has_file(p) && !is_for_phone(ws, p)
+    })
+}
+
+/// Whether a file belongs to React Native, Flutter or a plain Android app.
+fn is_for_phone(ws: &Workspace, path: &str) -> bool {
+    let mut dir = path.rsplit_once('/').map_or("", |(d, _)| d);
+    loop {
+        let at = |f: &str| match dir {
+            "" => f.to_string(),
+            d => format!("{d}/{f}"),
+        };
+        let native = ws
+            .read(&at("package.json"))
+            .is_ok_and(|t| t.contains("\"react-native\""));
+        if native || ws.has_file(&at("pubspec.yaml")) || ws.has_file(&at("settings.gradle.kts")) {
+            return true;
+        }
+        if dir.is_empty() {
+            return false;
+        }
+        dir = dir.rsplit_once('/').map_or("", |(d, _)| d);
+    }
+}
+
 /// Whether the project's main page needs its server.
 pub fn needs_server(ws: &Workspace) -> bool {
     BUILDERS.iter().any(|f| ws.has_file(f))
@@ -194,6 +246,22 @@ mod tests {
         }
         assert!(is_built(&ws, "shop/index.html") && is_built(&ws, "old/index.html"));
         assert!(!is_built(&ws, "plain/index.html") && !needs_server(&ws));
+        for (f, text) in [
+            ("net/Home.razor", "x"),
+            (
+                "rn/package.json",
+                "{\"dependencies\":{\"react-native\":\"1\"}}",
+            ),
+            ("rn/App.tsx", "x"),
+            ("shop/src/site.css", "x"),
+        ] {
+            ws.write(f, text).expect("write");
+        }
+        let framed = |f: &str| is_framed(&ws, &[f.to_string()]);
+        assert!(
+            framed("shop/src/main.tsx") && framed("shop/src/site.css") && framed("net/Home.razor")
+        );
+        assert!(!framed("rn/App.tsx") && !framed("plain/app.js") && !framed("gone.tsx"));
         let changed = |f: &str| vec![f.to_string()];
         assert!(to_try(&ws, &changed("shop/index.html"), 3).is_empty());
         assert_eq!(page_for(&ws, &changed("shop/index.html"), None), None);

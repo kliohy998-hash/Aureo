@@ -8,6 +8,7 @@ use super::super::report::End;
 use super::super::{Session, Step, Turn};
 use crate::agent::eye::review::{self, Original};
 use crate::agent::eye::{self, marks};
+use crate::agent::jobs;
 use crate::agent::pages;
 use crate::agent::protocol::Action;
 use crate::agent::workspace::Workspace;
@@ -25,6 +26,16 @@ const NAMED: usize = 24;
 /// Pages looked at in one review.
 const PAGES: usize = 3;
 
+/// Said when the work ends on a page of a framework that nobody has seen.
+const SHOW_IT: &str = "Nobody has seen this work yet, not even you. Start the project's server now with \
+<aureo:run background=\"yes\" about=\"Start the server\">, the one that reloads changes by itself where there is \
+one, on localhost and a port above 1024. If it does not start, repair the cause. When it answers, end your reply with \
+your message about the whole work: the app then opens it at phone and desktop width and shows you the pictures.";
+/// Goes with the pictures of such a page.
+const SERVED: &str = "\n\nThis is the first page of the running server. Look at the other routes yourself with \
+<aureo:look url=\"...\"/>, each at least once, and judge them the same way. If this server does not reload changes by \
+itself, send its command again after your changes, so that the next pictures show them.";
+
 /// The looks at the work of one request.
 #[derive(Default)]
 pub struct Looks {
@@ -40,6 +51,8 @@ pub struct Looks {
     pub lacks: Vec<String>,
     /// Times the model was reminded of them.
     insisted: usize,
+    /// It was told that a page of a framework needs its server to be seen.
+    asked: bool,
 }
 
 impl Session<'_> {
@@ -143,7 +156,21 @@ impl Session<'_> {
             .into_iter()
             .map(|(path, _)| path)
             .collect();
-        let shown = pages::to_try(ws, &changed, PAGES);
+        let mut shown = pages::to_try(ws, &changed, PAGES);
+        let framed = pages::is_framed(ws, &changed);
+        if framed {
+            // The page of a framework is seen where its server shows it.
+            shown.clear();
+            match jobs::serving(self.at, 0) {
+                Some(address) => shown.push(address),
+                None if turn.large && !turn.looks.asked && crate::agent::shell::possible() => {
+                    turn.looks.asked = true;
+                    self.add(Kind::Result, SHOW_IT, "[]");
+                    return Step::Next;
+                }
+                None => {}
+            }
+        }
         let files = Self::made(turn);
         let targets = review::targets(&shown, &files);
         let Some(by) = self.viewer(&project).filter(|_| !targets.is_empty()) else {
@@ -172,6 +199,9 @@ impl Session<'_> {
         }
         let mut words = review::ask(&r, turn.large, nth, original, &told);
         words.push_str(&review::verdict::told(&turn.looks.lacks));
+        if framed {
+            words.push_str(SERVED);
+        }
         turn.looks.left.extend(turn.looks.lacks.iter().cloned());
         let note = format!("looked at {}", r.names.join(", "));
         let meta = json!([{"op": "look", "ok": true, "path": r.names.join(", "), "note": note}]);

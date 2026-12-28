@@ -8,6 +8,8 @@ use crate::online::photos::{self, Photo};
 /// Photos looked for after one round.
 const MOST: usize = 14;
 
+const MORE: &str = " Mention at the end that a free Pexels key in Settings, Web search brings more and better photos.";
+
 /// What a file name says: `photos/warm-sourdough-loaf-2.jpg` is a warm sourdough loaf.
 fn words(path: &str) -> String {
     let name = path.rsplit('/').next().unwrap_or(path);
@@ -38,14 +40,6 @@ pub async fn fetch(ws: &Workspace, missing: &[String], drawn: bool) -> super::Su
 complete without a photo (a drawing in SVG or CSS made for this subject, large type, real data), and \
 take the tags out.",
     };
-    if !photos::ready() {
-        out.told = format!(
-            "No photo service is set up, so {} photos were not looked for. {rest} Mention at the end that \
-a free Pexels key in Settings, Web search brings real photos.",
-            missing.len()
-        );
-        return out;
-    }
     let asked = missing.iter().take(MOST);
     let found = join_all(
         asked.map(|path| async move { (path, photos::find(&words(path), wide(path)).await) }),
@@ -65,12 +59,16 @@ a free Pexels key in Settings, Web search brings real photos.",
     }
     if !lines.is_empty() {
         out.told = format!(
-            "The app found these photos. Make the alt text fit what they show:\n{}",
+            "The app found these photos. Make the alt text fit what they show, and name the makers of those \
+under a CC BY licence in small print in the footer or on a page for it:\n{}",
             lines.join("\n")
         );
     }
     if !gone.is_empty() {
         out.told = format!("{}\nNot found: {}. {rest}", out.told, gone.join(", "));
+        if !photos::has_key() {
+            out.told.push_str(MORE);
+        }
     }
     out.told = out.told.trim().to_string();
     out

@@ -4,8 +4,20 @@ use crate::agent::files::links::{dir_of, resolve};
 use crate::agent::workspace::Workspace;
 
 /// Kinds of files that can name others.
-const KINDS: [&str; 11] = [
-    "html", "htm", "css", "js", "mjs", "ts", "jsx", "tsx", "vue", "svelte", "astro",
+const KINDS: [&str; 20] = [
+    "html", "htm", "css", "js", "mjs", "ts", "jsx", "tsx", "vue", "svelte", "astro", "scss",
+    "json", "razor", "cshtml", "cs", "php", "py", "erb", "ejs",
+];
+/// Where frameworks keep what is served from the top: a file that tells which one it is, and the
+/// folder beside it.
+const SERVED: [(&str, &str); 7] = [
+    ("svelte.config.js", "static"),
+    ("angular.json", "public"),
+    ("package.json", "public"),
+    ("artisan", "public"),
+    ("manage.py", "static"),
+    ("wwwroot/app.css", "wwwroot"),
+    ("Program.cs", "wwwroot"),
 ];
 /// The folder whose missing pictures the app looks for.
 const PHOTOS: &str = "photos/";
@@ -56,21 +68,41 @@ fn above(path: &str, is: impl Fn(&str) -> bool) -> Option<String> {
     }
 }
 
+/// The folder of the nearest framework from which files are served.
+fn served(ws: &Workspace, path: &str) -> Option<String> {
+    let found = SERVED.iter().filter_map(|(mark, folder)| {
+        let dir = above(path, |d| ws.has_file(&format!("{d}{mark}")))?;
+        let full = match dir.as_str() {
+            "" => (*folder).to_string(),
+            d => format!("{d}/{folder}"),
+        };
+        Some((dir.len(), full))
+    });
+    // The nearest one; of two in the same folder the first.
+    found
+        .fold(None, |best: Option<(usize, String)>, one| match best {
+            Some(b) if b.0 >= one.0 => Some(b),
+            _ => Some(one),
+        })
+        .map(|(_, full)| full)
+}
+
 /// The folder an address in this file starts from. A script's addresses start at its page.
 fn base(ws: &Workspace, path: &str, link: &str, imported: bool) -> String {
     let page = above(path, |d| ws.has_file(&format!("{d}index.html")));
     if link.starts_with('/') {
-        // Frameworks serve what lies in `public` from the top.
-        let project = above(path, |d| ws.has_file(&format!("{d}package.json")));
-        if let Some(d) = project {
-            return match d.as_str() {
-                "" => "public".to_string(),
-                d => format!("{d}/public"),
-            };
+        if let Some(folder) = served(ws, path) {
+            return folder;
         }
         return page.unwrap_or_default();
     }
-    let script = !matches!(kind(path).as_str(), "html" | "htm" | "css");
+    let script = !matches!(kind(path).as_str(), "html" | "htm" | "css" | "scss");
+    // A part of a framework is no page: what it names lies where the server looks for it.
+    if script && !imported && !link.starts_with('.') && crate::agent::pages::needs_server(ws) {
+        if let Some(folder) = served(ws, path) {
+            return folder;
+        }
+    }
     match page.filter(|_| script && !imported) {
         Some(d) => d,
         None => dir_of(path).to_string(),
@@ -112,6 +144,46 @@ pub fn photos(ws: &Workspace, path: &str, text: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn photos_go_where_the_framework_serves_them() {
+        let dir = std::env::temp_dir().join(format!("aureo-served-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).expect("dir");
+        let ws = Workspace::open(&dir.to_string_lossy());
+        for f in [
+            "web/package.json",
+            "kit/package.json",
+            "kit/svelte.config.js",
+            "net/Program.cs",
+            "net/client/package.json",
+            "django/manage.py",
+            "plain/index.html",
+        ] {
+            ws.write(f, "x").expect("write");
+        }
+        let of = |path: &str| photos(&ws, path, "src=\"/photos/hall.jpg\"").pop();
+        for (path, there) in [
+            ("web/src/App.tsx", "web/public/photos/hall.jpg"),
+            ("kit/src/routes/+page.svelte", "kit/static/photos/hall.jpg"),
+            (
+                "net/Components/Pages/Home.razor",
+                "net/wwwroot/photos/hall.jpg",
+            ),
+            ("net/Data/Seed.cs", "net/wwwroot/photos/hall.jpg"),
+            (
+                "net/client/src/App.tsx",
+                "net/client/public/photos/hall.jpg",
+            ),
+            (
+                "django/shop/templates/a.html",
+                "django/static/photos/hall.jpg",
+            ),
+            ("plain/js/app.js", "plain/photos/hall.jpg"),
+        ] {
+            assert_eq!(of(path).as_deref(), Some(there), "{path}");
+        }
+        std::fs::remove_dir_all(dir).ok();
+    }
 
     #[test]
     fn addresses_end_where_they_end() {

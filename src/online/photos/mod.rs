@@ -1,11 +1,13 @@
-//! Free photos for websites, from services the person has a key of.
+//! Free photos for websites: from services the person has a key of, and else from two open
+//! collections that need none.
 
 use std::collections::VecDeque;
 use std::sync::{Mutex, RwLock};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use reqwest::StatusCode;
 use serde_json::Value;
+use tokio::sync::Semaphore;
 
 use super::tools::careful;
 use crate::state::Ctx;
@@ -37,17 +39,25 @@ const NO_PHOTO: &str = "The photo could not be loaded";
 pub enum Source {
     Pexels,
     Pixabay,
+    /// Needs no key, and is asked when those with one have nothing.
+    Openverse,
+    /// The same.
+    Commons,
 }
 
 impl Source {
-    /// In the order they are asked.
+    /// Those with a key, in the order they are asked.
     pub const ALL: [Self; 2] = [Self::Pexels, Self::Pixabay];
+    /// Those without.
+    const OPEN: [Self; 2] = [Self::Openverse, Self::Commons];
 
     /// The name it is stored under.
     pub fn id(self) -> &'static str {
         match self {
             Self::Pexels => "pexels",
             Self::Pixabay => "pixabay",
+            Self::Openverse => "openverse",
+            Self::Commons => "commons",
         }
     }
 
@@ -55,6 +65,8 @@ impl Source {
         match self {
             Self::Pexels => "Pexels",
             Self::Pixabay => "Pixabay",
+            Self::Openverse => "Openverse",
+            Self::Commons => "Wikimedia Commons",
         }
     }
 
@@ -66,6 +78,8 @@ impl Source {
         match self {
             Self::Pexels => "https://api.pexels.com/v1/search",
             Self::Pixabay => "https://pixabay.com/api/",
+            Self::Openverse => "https://api.openverse.org/v1/images/",
+            Self::Commons => "https://commons.wikimedia.org/w/api.php",
         }
     }
 }
@@ -152,9 +166,121 @@ pub fn key_of(source: Source) -> Option<String> {
     keys().into_iter().find(|k| k.0 == source).map(|k| k.1)
 }
 
-/// At least one service can be asked.
-pub fn ready() -> bool {
+/// The person gave a key, which brings better photos than the open collections.
+pub fn has_key() -> bool {
     !keys().is_empty()
+}
+
+/// Until when an open collection is left alone after it asked for a rest.
+static RESTS: Mutex<[Option<Instant>; 2]> = Mutex::new([None; 2]);
+const REST: Duration = Duration::from_secs(20 * 60);
+/// They are for everybody, so only a few questions go there at once.
+static DOOR: Semaphore = Semaphore::const_new(3);
+
+fn rests(source: Source) -> bool {
+    let at = Source::OPEN.iter().position(|s| *s == source);
+    let rests = RESTS.lock().map(|r| *r).unwrap_or_default();
+    at.and_then(|i| rests[i])
+        .is_some_and(|t| t.elapsed() < REST)
+}
+
+fn let_rest(source: Source) {
+    let at = Source::OPEN.iter().position(|s| *s == source);
+    if let (Some(i), Ok(mut rests)) = (at, RESTS.lock()) {
+        rests[i] = Some(Instant::now());
+    }
+}
+
+/// The words without the tags that Commons puts around names.
+fn bare(text: &str) -> String {
+    let mut out = String::new();
+    let mut tag = false;
+    for c in text.chars() {
+        match c {
+            '<' => tag = true,
+            '>' => tag = false,
+            c if !tag => out.push(c),
+            _ => {}
+        }
+    }
+    let words: Vec<&str> = out.split_whitespace().collect();
+    words.join(" ").chars().take(ABOUT).collect()
+}
+
+/// The photos of an open collection: each with its maker and, where that must be named, the licence.
+fn open_offers(source: Source, answer: &Value) -> Option<Vec<Offer>> {
+    let text =
+        |v: &Value, at: &str| bare(v.pointer(at).and_then(Value::as_str).unwrap_or_default());
+    let named = |by: String, licence: String| match by.is_empty() {
+        true => licence,
+        false => format!("{by}, {licence}"),
+    };
+    let safe = |u: &String| u.starts_with("https://") || cfg!(test);
+    if source == Source::Openverse {
+        let one = |v: &Value| {
+            let small = v.get("thumbnail")?.as_str()?;
+            let full = v.get("url").and_then(Value::as_str).unwrap_or_default();
+            let urls = [
+                format!("{small}?full_size=true"),
+                full.to_string(),
+                small.to_string(),
+            ];
+            let licence = match v.get("license")?.as_str()? {
+                "by" => format!("CC BY {}", text(v, "/license_version"))
+                    .trim()
+                    .to_string(),
+                _ => "free to use".to_string(),
+            };
+            Some(Offer {
+                id: format!("openverse {}", v.get("id")?),
+                urls: urls.into_iter().filter(safe).collect(),
+                about: text(v, "/title"),
+                by: named(text(v, "/creator"), licence),
+            })
+        };
+        return Some(
+            answer
+                .get("results")?
+                .as_array()?
+                .iter()
+                .filter_map(one)
+                .collect(),
+        );
+    }
+    let Some(pages) = answer.pointer("/query/pages").and_then(Value::as_object) else {
+        // Nothing found is an answer without pages.
+        return answer.is_object().then(Vec::new);
+    };
+    let mut pages: Vec<&Value> = pages.values().collect();
+    pages.sort_by_key(|p| p.get("index").and_then(Value::as_i64).unwrap_or(i64::MAX));
+    let one = |p: &&Value| {
+        let info = p.pointer("/imageinfo/0")?;
+        let licence = text(info, "/extmetadata/LicenseShortName/value");
+        let free = licence.starts_with("CC BY")
+            || licence.starts_with("CC0")
+            || licence == "Public domain";
+        let jpeg = info.get("mime")?.as_str()? == "image/jpeg";
+        let large = info.get("width")?.as_i64()? >= 900;
+        let url = info.get("thumburl")?.as_str()?.to_string();
+        let title = text(p, "/title");
+        let title = title.trim_start_matches("File:");
+        (free && jpeg && large && safe(&url)).then(|| Offer {
+            id: format!("commons {title}"),
+            urls: vec![url],
+            about: title
+                .rsplit_once('.')
+                .map_or(title, |(t, _)| t)
+                .replace('_', " "),
+            by: named(text(info, "/extmetadata/Artist/value"), licence),
+        })
+    };
+    Some(pages.iter().filter_map(one).collect())
+}
+
+/// Fewer words find more: what a photo shows usually stands last.
+fn fewer(words: &str) -> String {
+    let all: Vec<&str> = words.split_whitespace().collect();
+    all[all.len().saturating_sub(2)..].join(" ")
 }
 
 /// The photos in the answer of a service. `None` when it is no such answer.
@@ -173,6 +299,7 @@ fn offers(source: Source, answer: &Value, wide: bool) -> Option<Vec<Offer>> {
             "alt",
             "photographer",
         ),
+        (Source::Openverse | Source::Commons, _) => return open_offers(source, answer),
         (Source::Pixabay, _) => ("hits", &["/largeImageURL", "/webformatURL"], "tags", "user"),
     };
     let one = |v: &Value| {
@@ -228,11 +355,43 @@ async fn search(
     wide: bool,
     page: usize,
 ) -> Result<Vec<Offer>, String> {
+    let open = Source::OPEN.contains(&source);
+    // An open collection holds less that fits many words exactly.
+    let less = if page > 1 {
+        fewer(words)
+    } else {
+        String::new()
+    };
+    let words = if open && page > 1 { &less } else { words };
     let page = page.to_string();
-    let call = http
-        .get(address)
-        .query(&[("per_page", EACH), ("page", &page)]);
+    let call = http.get(address);
+    let call = match open {
+        true => call,
+        false => call.query(&[("per_page", EACH), ("page", &page)]),
+    };
     let call = match source {
+        Source::Openverse => call.query(&[
+            ("q", words),
+            ("license", "cc0,pdm,by"),
+            ("category", "photograph"),
+            ("aspect_ratio", if wide { "wide" } else { "tall" }),
+            ("size", "large"),
+            ("page_size", "5"),
+        ]),
+        Source::Commons => {
+            let q = format!("filetype:bitmap {words}");
+            call.query(&[
+                ("action", "query"),
+                ("format", "json"),
+                ("generator", "search"),
+                ("gsrnamespace", "6"),
+                ("gsrlimit", "8"),
+                ("gsrsearch", &q),
+                ("prop", "imageinfo"),
+                ("iiprop", "url|size|mime|extmetadata"),
+                ("iiurlwidth", if wide { "1280" } else { "960" }),
+            ])
+        }
         Source::Pexels => {
             let way = if wide { "landscape" } else { "portrait" };
             let mut value =
@@ -256,6 +415,12 @@ async fn search(
     let status = answer.status();
     let body = bytes(answer, LONG).await?.unwrap_or_default();
     match status {
+        StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN | StatusCode::TOO_MANY_REQUESTS
+            if open =>
+        {
+            let_rest(source);
+            return Err(LIMIT.into());
+        }
         StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN => return Err(BAD_KEY.into()),
         StatusCode::TOO_MANY_REQUESTS => return Err(LIMIT.into()),
         // Pixabay answers a wrong key as a wrong request, in plain words.
@@ -310,7 +475,7 @@ async fn one_of(
     let mut why = NOTHING;
     for page in 1..=PAGES {
         let found = search(http, at, words, wide, page).await?;
-        if found.is_empty() {
+        if found.is_empty() && !Source::OPEN.contains(&at.0) {
             break;
         }
         // Taken before it is loaded: several photos may be looked for at once.
@@ -350,8 +515,20 @@ async fn find_at(all: &[(Source, &str, &str)], words: &str, wide: bool) -> Resul
 /// it is higher than wide. The words of an error can be shown and hold no key.
 pub async fn find(words: &str, wide: bool) -> Result<Photo, String> {
     let keys = keys();
-    let all = keys.iter().map(|(s, k)| (*s, s.address(), k.as_str()));
-    find_at(&all.collect::<Vec<_>>(), words, wide).await
+    let all: Vec<_> = keys
+        .iter()
+        .map(|(s, k)| (*s, s.address(), k.as_str()))
+        .collect();
+    if let Ok(photo) = find_at(&all, words, wide).await {
+        return Ok(photo);
+    }
+    let _in = DOOR.acquire().await;
+    let open = Source::OPEN.into_iter().filter(|s| !rests(*s));
+    let open: Vec<_> = open.map(|s| (s, s.address(), "")).collect();
+    match open.is_empty() {
+        true => Err(LIMIT.into()),
+        false => find_at(&open, words, wide).await,
+    }
 }
 
 /// Whether a service takes this key, by one small search.

@@ -66,14 +66,7 @@ Not the wide page squeezed. The headline is sized by `vw` so that it breaks wher
 ## 9. Pictures
 - Write `<img src="photos/roaster-pouring-green-beans.jpg" alt="…" width="1200" height="800">` with 3 to 5 plain words a photographer would use. The app looks for a real photo by that name, saves it there and tells you what it shows. For an upright one put "portrait" or "tall" into the name. Different names give different photos. Food, places, travel, fashion, homes and people live from 6 to 14 good ones.
 - After they arrive, look at them (`<aureo:look path="photos/NAME.jpg"/>`): do they fit the words, the light, each other? Rename to ask for another. Bring strangers together with one treatment: the same crop, or one filter such as `filter:saturate(.8) contrast(1.05)`.
-- When the app says there is no photo, nothing may look broken. With a terminal, ask Openverse, which needs no key. It allows about ten searches a DAY: one or two broad words for the whole subject ("coffee cafe"), keep the answer in a file and choose several pictures from it, never one search per picture. When it answers 429, do not ask again before the time in its Retry-After has passed.
-```sh
-curl -s -o found.json "https://api.openverse.org/v1/images/?q=coffee+cafe&license=cc0,pdm,by&size=large&page_size=20"
-python3 -c "import json
-for p in json.load(open('found.json'))['results']: print(p['width'],p['height'],p['license'],p['creator'],[t['name'] for t in p['tags']][:8],p['thumbnail'])"
-curl -s -o photos/NAME.jpg "THUMBNAIL?full_size=true"   # this address works also where the first host refuses downloads
-```
-  Check that each file is a picture (`file photos/*`), look at them, and name the makers of "by" pictures in the footer. Is there nothing good either, change the design: large type, colour areas, drawings in SVG, a pattern from the idea. Never leave a grey box or a broken picture, and do not link to pictures on other servers.
+- The app asks the person's photo service, then two open collections. Where it still finds nothing, nothing may look broken: ask once more with other, plainer words in the name, and else change the design: large type, colour areas, drawings in SVG, a pattern from the idea. Never leave a grey box or a broken picture, do not link to pictures on other servers, and name the makers of CC BY photos in small print.
 - Software shows itself: its real screen, built from markup with believable data.
 
 ## 10. Look, criticise, improve: at least twice

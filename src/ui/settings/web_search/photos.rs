@@ -13,6 +13,8 @@ fn about(source: Source) -> (&'static str, &'static str) {
     match source {
         Source::Pexels => (text::ABOUT_PEXELS, "https://www.pexels.com/api/"),
         Source::Pixabay => (text::ABOUT_PIXABAY, "https://pixabay.com/api/docs/"),
+        // They take no key and have no card.
+        Source::Openverse | Source::Commons => ("", ""),
     }
 }
 
