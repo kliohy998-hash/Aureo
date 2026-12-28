@@ -115,3 +115,5 @@
 .page .column > .perm-all + p.muted.small { margin-top: 10px; }
 .page .column > .perm-command { margin: 0 0 22px; padding: 12px 18px; border-radius: 14px; background: var(--card); font-size: 13px; line-height: 1.5; }
 .page .column > .card-list + p.muted.small.perm-note { margin-top: 12px; }
+/* On a narrow phone the row under a reply stays one row. */
+@media (max-width: 400px) { .msg .actions .versions { flex: 0 1 auto; min-width: 0; gap: 0; } .msg .actions .versions button { min-width: 28px; width: 28px; } .msg .actions > button.icon { min-width: 32px; width: 32px; } }

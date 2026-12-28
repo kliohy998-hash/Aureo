@@ -29,6 +29,7 @@ All changes that people notice are written here. The format follows
 - "Projects", opened by Flora or a notification, showed the project that was open instead of the list.
 - The check of pages took modern CSS colours, shortened texts, swipe rows and fixed bars for faults.
 - The sign before a command stood on a line of its own.
+- On narrow phones the actions under a reply took two rows, and menus over a chat were hard to read where a phone draws no blur.
 
 ## [1.4.1] - 2026-12-28
 
