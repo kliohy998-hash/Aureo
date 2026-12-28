@@ -112,7 +112,7 @@ fn use_browser_back(page: Nav, mut browse: Signal<Option<PathBuf>>) {
 
 /// Offers to bring over what an earlier version of the app left in its own folder.
 #[component]
-fn OldProjects(ctx: Ctx, page: Nav, storage: PathBuf) -> Element {
+fn OldProjects(ctx: Ctx, page: Nav, storage: PathBuf, mut at: Signal<Option<PathBuf>>) -> Element {
     let mut page = page;
     let mut count = use_signal(|| older::waiting(&storage));
     if !cfg!(target_os = "android") || count() == 0 {
@@ -130,6 +130,8 @@ fn OldProjects(ctx: Ctx, page: Nav, storage: PathBuf) -> Element {
                     _ => format!("{moved} {} {left} {}", care::OLD_MOVED, care::OLD_LEFT),
                 });
                 count.set(left);
+                // The list below shows them where they are now.
+                at.set(older::own_folder(&storage));
                 page.version += 1;
             }, Icon { glyph: Glyph::Folder } "{care::OLD_MOVE}" }
         }
@@ -157,7 +159,7 @@ pub fn Projects(ctx: Ctx, view: Signal<PhoneView>, mut page: Nav) -> Element {
             div { class: "page", div { class: "column code-start",
                 if let Some(e) = (opening.error)() { div { class: "error", role: "alert", span { "{e}" } } }
                 if browse().is_some() {
-                    OldProjects { ctx: ctx.clone(), page, storage: (opening.storage)() }
+                    OldProjects { ctx: ctx.clone(), page, storage: (opening.storage)(), at: browse }
                     Browser { root: (opening.storage)(), at: browse, on_pick: move |dir: PathBuf| {
                         browse.set(None);
                         opening.open.call((dir.to_string_lossy().into_owned(), name_of(&dir)));
