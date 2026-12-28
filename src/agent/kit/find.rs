@@ -10,10 +10,17 @@ const KINDS: [&str; 20] = [
 ];
 /// Where frameworks keep what is served from the top: a file that tells which one it is, and the
 /// folder beside it.
-const SERVED: [(&str, &str); 7] = [
+const SERVED: [(&str, &str); 13] = [
     ("svelte.config.js", "static"),
     ("angular.json", "public"),
     ("package.json", "public"),
+    // Written before the package file at times.
+    ("vite.config.ts", "public"),
+    ("vite.config.js", "public"),
+    ("next.config.ts", "public"),
+    ("next.config.mjs", "public"),
+    ("astro.config.mjs", "public"),
+    ("nuxt.config.ts", "public"),
     ("artisan", "public"),
     ("manage.py", "static"),
     ("wwwroot/app.css", "wwwroot"),
@@ -155,6 +162,7 @@ mod tests {
             "kit/package.json",
             "kit/svelte.config.js",
             "net/Program.cs",
+            "early/vite.config.ts",
             "net/client/package.json",
             "django/manage.py",
             "plain/index.html",
@@ -178,6 +186,7 @@ mod tests {
                 "django/shop/templates/a.html",
                 "django/static/photos/hall.jpg",
             ),
+            ("early/src/App.tsx", "early/public/photos/hall.jpg"),
             ("plain/js/app.js", "plain/photos/hall.jpg"),
         ] {
             assert_eq!(of(path).as_deref(), Some(there), "{path}");
