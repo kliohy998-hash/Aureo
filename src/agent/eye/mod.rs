@@ -45,6 +45,8 @@ pub struct Seen {
     pub places: Vec<Places>,
     /// Faults that were measured, a line for each.
     pub faults: Vec<String>,
+    /// What a page of the best kind has and this one lacks.
+    pub lacks: Vec<&'static str>,
 }
 
 /// The kinds of files that are looked at and not read.

@@ -276,6 +276,7 @@ pub fn Shell(ctx: Ctx, profile: ProfileStore) -> Element {
             tokio::time::sleep(std::time::Duration::from_secs(8)).await;
             let _ = tokio::task::spawn_blocking(move || crate::services::backup::auto::look(&ctx))
                 .await;
+            crate::services::update::tidy(&ask);
             crate::services::news::look(&ask, false).await;
         });
     });
@@ -351,6 +352,7 @@ pub fn Shell(ctx: Ctx, profile: ProfileStore) -> Element {
             UndoBar { ctx: ctx.clone() }
             SessionUndo { ctx: ctx.clone(), page }
             crate::ui::chat::under::viewer::Viewer {}
+            super::update::UpdateCard { ctx: ctx.clone() }
             AskCards { ctx: ctx.clone(), page, current, on_open: move |target| go_to(&ctx, target, view, page, current) }
         }
     }

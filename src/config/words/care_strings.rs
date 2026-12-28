@@ -34,7 +34,28 @@ pub const SPACE_BUSY: &str = "Something runs in the terminal. Stop it first.";
 pub const UPDATES: &str = "Tell me about new versions";
 pub const UPDATES_HINT: &str = "Asks GitHub once a day. Nothing about you is sent";
 pub const UPDATE_THERE: &str = "is available";
-pub const UPDATE_GET: &str = "Download";
+pub const UPDATE_GET: &str = "See what is new and install it";
+pub const UPDATE_SEE: &str = "See and update";
+pub const UPDATE_CARD: &str = "It is loaded and installed from here. Your chats and projects stay.";
+pub const UPDATE_NOW: &str = "Update now";
+pub const UPDATE_LATER: &str = "Later";
+pub const UPDATE_READING: &str = "Reading what is new…";
+pub const UPDATE_NO_NOTES: &str = "What is new could not be read right now.";
+pub const UPDATE_LOADING: &str = "Loading the update";
+pub const UPDATE_OF: &str = "of";
+pub const UPDATE_STOP: &str = "Stop";
+pub const UPDATE_HIDE: &str = "Go on in the background";
+pub const UPDATE_READY: &str = "The update is ready";
+pub const UPDATE_TAP: &str = "Open Aureo, then Settings, About, to install it";
+pub const UPDATE_CHECKED: &str =
+    "The update is here and was checked. Android asks once more before it installs it.";
+pub const UPDATE_INSTALL: &str = "Install";
+pub const UPDATE_PAGE: &str = "Open the download page";
+pub const UPDATE_AGAIN: &str = "Try again";
+pub const UPDATE_BROKE: &str = "The download broke off. Check the internet connection and try again; it goes on where it stopped.";
+pub const UPDATE_ROOM: &str = "The update could not be saved. Is there enough free space?";
+pub const UPDATE_DAMAGED: &str =
+    "The file is not the one that was published, so it is not installed. Try again.";
 pub const UPDATE_LOOK: &str = "Look for updates";
 pub const UPDATE_NONE: &str = "You have the newest version.";
 pub const FAULTS: &str = "Crash log";
@@ -204,3 +225,7 @@ pub const OLD_WHY: &str = "still in Documents/NyxAI-Projects. Move them to Aureo
 pub const OLD_MOVE: &str = "Move to Aureo-Projects";
 pub const OLD_MOVED: &str = "moved to Aureo-Projects.";
 pub const OLD_LEFT: &str = "left, because they are in use or could not be moved.";
+
+/// Over the message box of a chat, when a whole app or site is asked for.
+pub const TO_SWIFT: &str = "Build it with Swift";
+pub const TO_SWIFT_WHY: &str = "Makes the whole project, runs it and checks how it looks";

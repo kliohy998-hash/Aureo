@@ -99,3 +99,14 @@
 /* Projects from the folder of the earlier name. */
 .old-projects { margin-bottom: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px 16px; border: 1px solid var(--card-line); border-radius: 18px; background: var(--card); }
 .old-projects p { margin: 0; font-size: 14px; line-height: 1.45; }
+
+/* A newer version of the app. */
+.update-corner { z-index: 77; }
+.update-notes { max-height: min(44dvh, 380px); overflow-y: auto; overscroll-behavior: contain; font-size: 15px; }
+.update-notes .md > :first-child { margin-top: 0; }
+.update-going { display: flex; flex-direction: column; gap: 8px; font-variant-numeric: tabular-nums; }
+.update-form .form-acts svg { width: 18px; height: 18px; }
+
+/* From a chat to Swift. */
+.to-swift { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin: 0 0 8px; padding: 8px 14px; border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--card-line)); border-radius: 18px; background: var(--card); color: var(--fg); text-align: left; }
+.to-swift .sign { width: 26px; height: 26px; } .to-swift span { display: flex; flex-direction: column; min-width: 0; } .to-swift strong { font-size: 15px; } .to-swift small { font-size: 13px; line-height: 1.35; } .to-swift > svg { flex: none; width: 16px; height: 16px; }

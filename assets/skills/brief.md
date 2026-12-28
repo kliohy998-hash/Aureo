@@ -18,6 +18,16 @@ The app measures finished pages and shows you pictures of them. These are floors
 - **A tool or a script**: help text, sensible defaults, clear errors, tests, an example that runs.
 "Just simple", "only one page" or "minimal" in the request counts for the amount, never for the care.
 
+## Premium is the usual
+Nobody has to ask for "modern", "premium", "responsive" or "dark mode": all work has it.
+- **Light and dark**, both designed, following the device until one button changes it for good. In a web page `data-theme` on `html`; in Compose, Flutter and React Native a full colour scheme for each.
+- **Every size**: 320 to 430 px designed for the thumb, a tablet layout, wide screens that use their width. No sideways scroll anywhere.
+- **Type with character** and strong contrast of sizes, loaded properly; never the system's plain default on a site.
+- **Depth and rhythm**: parts that differ in shape, height and ground; pictures or drawings in most of them; one moment that is remembered.
+- **Life**: hover, pressed, focus and loading states on everything, an entrance made for the subject, motion of 150 to 300 ms with one curve, calm under reduced motion.
+- **Finish**: an icon of its own, a favicon or launcher icon, real signs, aligned figures, empty and error states with a drawing and a way on.
+Tokens, steps and time are not to be saved: many files, long style sheets and several rounds of looking are what this costs.
+
 ## The technology is not the design
 What the person names is how it is built. React, Next.js, Vue, Svelte, Angular, Blazor, Razor, Django, Laravel, Flutter or Kotlin gets the same idea, words, pictures and polish as the best plain page:
 - Remove the starter's sample, its logo, its styles and its default look, also the untouched look of Bootstrap, Material, MudBlazor or shadcn. Tokens of your own go first: colours, type, space, corners, movement.

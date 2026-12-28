@@ -88,6 +88,47 @@
     });
     return best;
   }
+  // Whether the page has a second theme, tried out and put back; a way to choose it; whether
+  // anything moves or answers; and how much larger the largest words are than the running text.
+  function turn() {
+    var root = document.documentElement, now = light(behind(document.body) || hex(getComputedStyle(document.body).backgroundColor) || '#ffffff') < 0.2;
+    var to = now ? 'light' : 'dark', from = now ? 'dark' : 'light';
+    root.setAttribute('data-theme', to); root.setAttribute('data-bs-theme', to); root.classList.add(to); root.classList.remove(from);
+    return to;
+  }
+  function ground() { var b = getComputedStyle(document.body), r = getComputedStyle(document.documentElement); return hex(b.backgroundColor) + hex(r.backgroundColor) + hex(b.color); }
+  function skill() {
+    var root = document.documentElement, was = [root.getAttribute('data-theme'), root.getAttribute('data-bs-theme'), root.className];
+    var still = document.createElement('style');
+    still.textContent = '*{transition:none!important}';
+    document.head.appendChild(still);
+    var before = ground(); turn();
+    var themes = ground() !== before;
+    ['data-theme', 'data-bs-theme'].forEach(function (n, i) { if (was[i] === null) root.removeAttribute(n); else root.setAttribute(n, was[i]); });
+    root.className = was[2]; ground(); still.remove();
+    var moves = 0;
+    function rules(list) {
+      for (var i = 0; i < list.length && i < 4000; i++) {
+        var x = list[i];
+        if (x.media && /prefers-color-scheme/.test(x.media.mediaText)) themes = true;
+        if (x.cssRules && x.cssRules.length) rules(x.cssRules);
+        if (x.selectorText && /:hover/.test(x.selectorText)) moves++;
+        if (x.style && (x.style.animationName && x.style.animationName !== 'none' || x.style.transitionDuration && x.style.transitionDuration !== '0s')) moves++;
+      }
+    }
+    Array.prototype.forEach.call(document.styleSheets, function (s) { try { rules(s.cssRules); } catch (e) { moves += 3; } });
+    var toggle = Array.prototype.some.call(document.querySelectorAll('button,input,select,[role=switch],a'), function (e) {
+      return /theme|dark|light mode|appearance|colou?r mode/i.test([e.id, typeof e.className === 'string' ? e.className : '', e.getAttribute('aria-label'), e.title, e.name, Object.keys(e.dataset).join(' '), e.tagName === 'BUTTON' ? (e.textContent || '').slice(0, 40) : ''].join(' '));
+    });
+    var sizes = {}, most = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('body *'), function (e, i) {
+      if (i > 5000 || !own(e) || e.getBoundingClientRect().width < 2) return;
+      var px = Math.round(parseFloat(getComputedStyle(e).fontSize)); most = Math.max(most, px);
+      if (/^(P|LI|TD|SPAN|DIV)$/.test(e.tagName)) sizes[px] = (sizes[px] || 0) + words(e).length;
+    });
+    var run = +Object.keys(sizes).sort(function (a, b) { return sizes[b] - sizes[a]; })[0] || 16;
+    return { themes: themes, toggle: toggle, moves: moves, large: Math.round(most / run * 10) / 10 };
+  }
   function tell() {
     to(0);
     var out = [], bad = [], fonts = {}, colours = {}, seen = 0, pics = 0, dead = 0, links = 0, parts = 0, tiny = 0, pale = 0, off = 0, hidden = 0, gaps = 0, cuts = 0, over = [], places = [], photos = [], LINES = 170;
@@ -153,12 +194,13 @@
     if (links && dead / links > 0.3 && dead > 3) wrong(dead + ' of ' + links + ' links lead nowhere');
     var body = getComputedStyle(document.body);
     return JSON.stringify({ title: document.title, wide: VW, high: scroller().scrollHeight, words: seen, pictures: pics + document.querySelectorAll('svg,canvas').length, photos: pics, parts: parts, links: links,
-      fonts: top(fonts, 5), colours: top(colours, 6), back: hex(body.backgroundColor) || '#ffffff', wrong: bad, outline: out, over: over, lie: lie, places: places });
+      fonts: top(fonts, 5), colours: top(colours, 6), skill: skill(), back: hex(body.backgroundColor) || '#ffffff', wrong: bad, outline: out, over: over, lie: lie, places: places });
   }
   window.aureoEye = {
     wake: function (most) { var n = Math.min(screens(), most), i = 0; (function next() { if (i > n) return; to(i++ * VH * 0.9); setTimeout(next, 320); })(); return screens(); },
     top: function () { to(0); return screens(); },
     go: function (i) { to(i * scroller().clientHeight); return 1; },
     tell: tell,
+    turn: turn,
   };
 })();

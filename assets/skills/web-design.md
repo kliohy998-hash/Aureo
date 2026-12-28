@@ -46,7 +46,7 @@ a{color:inherit}:focus-visible{outline:3px solid currentColor;outline-offset:3px
 - Space: one unit (8 px), little inside a group, much between groups, `--gap` between sections. Edges line up through the whole page.
 - Grid children get `min-width:0`. Text over a photo needs a dark or light area below it that you made, not luck.
 - Corners, lines, shadows: decide one way and keep it. Sharp or soft, lines or areas, hardly ever a shadow.
-- Dark mode when the subject lives at night or it is an app: `color-scheme:light dark` with `light-dark(#fff,#111)` values, all pairs readable (4.5:1). A site with a strong colour world may keep one theme.
+- Light AND dark, always, both designed: colours only as tokens on `:root{color-scheme:light}`, the other set under `@media(prefers-color-scheme:dark){:root:not([data-theme=light]){…}}` and `[data-theme=dark]{…}`, or once with `light-dark(#fff,#111)` and `color-scheme`. The dark one is no inversion: a ground with a tint of the subject, raised areas lighter, softened white, a brighter accent, photos a little dimmed, every pair 4.5:1. A button in the bar (`aria-label="Dark theme"`, sun and moon) sets `data-theme` on `html`, keeps it in localStorage, and a line in the head sets it before the first paint. The app takes pictures of both.
 
 ## 7. Details that separate good from ready-made
 - The bar: name with a drawn sign (inline SVG, a simple shape from the idea), 3 to 6 links, one action. It changes when the page moves on. On phones a menu that fills the screen with large words and closes with Escape and on a tap. (A trap: when the button swaps its icon, `bar.contains(event.target)` is false for the old icon and the menu closes at once; ask `event.composedPath().includes(bar)`.)

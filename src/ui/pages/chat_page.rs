@@ -490,7 +490,9 @@ pub fn ChatPage(
                     VoiceMode { ctx: ctx.clone(), page, view, spoken_turn: spoken, runs, current, on_send: on_send.clone(), on_stop: on_stop.clone() }
                 }
                 if rewound { Rewound { on_back: bring_back } }
-                Composer { chat: current, page, busy, estimate, show_estimate, on_send, on_stop, prefill, on_plus: move |()| page.sheet.set(Some(Sheet::Attach)) }
+                Composer { chat: current, page, busy, estimate, show_estimate, on_send, on_stop, prefill,
+                    on_build: { let ctx = ctx.clone(); let mut page = page; move |words: String| if crate::ui::code::projects::begin(&ctx, page, &words) { page.set(crate::state::session::Page::Code); } },
+                    on_plus: move |()| page.sheet.set(Some(Sheet::Attach)) }
                 Tabs { page, on_home: move |()| current.set(None) }
             }
         }

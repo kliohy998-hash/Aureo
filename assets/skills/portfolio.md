@@ -19,6 +19,15 @@ Developer: real repositories with what they solve, code or an architecture drawi
 
 Never skill bars in per cent, walls of technology logos, invented clients, awards or quotes. What is made up is marked in your last message.
 
-Details: hover on a title shows the work beside the pointer on wide screens; page changes with `document.startViewTransition` so that the picture grows into the case; keyboard through a gallery; a quiet dark theme when pictures need it; the bar almost invisible.
+## What makes it look expensive
+A portfolio is judged by its own finish, so spend here what others leave out. At least five of these, chosen for this person and really built:
+- an opening that fills the screen: the name or the line set 8 to 14 vw large, with one work, a drawn scene or a live piece of the subject beside or behind it, that comes in with one orchestrated movement
+- works in full width and in different formats, whose picture grows into the case page (`document.startViewTransition`), with the title that follows the pointer on wide screens
+- a piece to play with: code that runs, a chart that can be moved, a before and after, a timeline to drag
+- one section in the strongest colour from edge to edge, one with a single sentence in huge type
+- a bar that changes while scrolling and shows where one is, a full-screen menu on phones, a footer as large as a page with the address to copy
+- a light and a dark theme that both look intended, changed by one button
+- pictures of the work itself: when there are none, draw the interfaces, posters, diagrams or rooms in SVG or markup, each different and full of detail. Never grey boxes, initials or icons in their place.
+Restraint is for the details, not for the amount: a page with a name, three cards and a mail address is not a calm portfolio, it is an empty one.
 
 Look at it (`<aureo:look path="index.html"/>`, and one case page) as someone with 40 applications on the table: do I know what this person does best? Which piece stays in my head? Is one piece weaker than the rest? Take it out or make it better. Then look again. See skill:web-design for the way of working.

@@ -40,10 +40,29 @@ fn name_of(dir: &std::path::Path) -> String {
     name.unwrap_or_else(|| dir.to_string_lossy().into_owned())
 }
 
+/// Starts a session with this request in the folder for everything without a project, and shows it.
+pub fn begin(ctx: &Ctx, mut nav: Nav, message: &str) -> bool {
+    match workspace(ctx) {
+        // Every start is a session of its own, so others may still be at work.
+        Ok(id) => {
+            start_new(ctx, &id);
+            crate::platform::ask_notify_permission();
+            run::send(ctx, &id, message);
+            nav.project.set(Some(id));
+            nav.version += 1;
+            true
+        }
+        Err(e) => {
+            crate::ui::toast(&e);
+            false
+        }
+    }
+}
+
 /// Starts working at once, in the folder for everything without a project.
 #[component]
 fn StartBox(ctx: Ctx, page: Nav) -> Element {
-    let mut nav = page;
+    let nav = page;
     let mut draft = use_signal(|| drafts::get(DRAFT));
     let mut recording = use_signal(|| false);
     use_effect(move || drafts::set(DRAFT, &draft.read()));
@@ -52,18 +71,9 @@ fn StartBox(ctx: Ctx, page: Nav) -> Element {
         if message.is_empty() {
             return;
         }
-        match workspace(&ctx) {
-            // Every start here is a session of its own, so others may still be at work.
-            Ok(id) => {
-                draft.set(String::new());
-                drafts::set(DRAFT, "");
-                start_new(&ctx, &id);
-                crate::platform::ask_notify_permission();
-                run::send(&ctx, &id, &message);
-                nav.project.set(Some(id));
-                nav.version += 1;
-            }
-            Err(e) => crate::ui::toast(&e),
+        if begin(&ctx, nav, &message) {
+            draft.set(String::new());
+            drafts::set(DRAFT, "");
         }
     });
     let typed = !draft.read().trim().is_empty();

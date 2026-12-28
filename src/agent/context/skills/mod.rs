@@ -148,6 +148,11 @@ pub fn is_repair(words: &str) -> bool {
     fit::is_repair(words)
 }
 
+/// Whether a whole app or site is wanted, which Swift makes better than a chat.
+pub fn is_order(words: &str) -> bool {
+    fit::wants_new(words)
+}
+
 /// Whether the message `words` of a chat asks for something to be made.
 pub fn is_work(words: &str) -> bool {
     !fit::asked_for(words).is_empty()

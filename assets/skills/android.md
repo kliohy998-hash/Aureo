@@ -18,11 +18,12 @@ Never use the debug build to show the app: Compose is several times slower in it
 - Work that must happen later: WorkManager. Notifications ask for their permission when they are first useful.
 
 ## Design
-Think of the three best apps of this kind and be as good. Decide a palette from the subject and set all roles for light and dark in `Theme.kt`; Material You colours only as a choice. A type scale with one real font in `res/font` where it helps the character. Corner sizes, spacing and one motion curve as tokens.
+A plain Material sample with a list and a round button is a draft. Think of the three best apps of this kind and be as good. Decide a palette from the subject and set all roles for light and dark in `Theme.kt`; Material You colours only as a choice. A type scale with one real font in `res/font` where it helps the character. Corner sizes, spacing and one motion curve as tokens.
 - One clear main action per screen, in reach of the thumb. Touch targets of 48 dp. Top bar, bottom bar for 3 to 5 places, sheets for short choices.
 - Every list: loading in the shape of the content, empty with a first step, error with "Try again", undo in a snackbar after deleting.
 - Edge to edge with `Scaffold` insets, `imePadding()` for fields, predictive back, large fonts up to 200%, right to left, TalkBack names on icons.
 - Motion that explains: `AnimatedContent`, `animateItem()`, shared elements between list and detail, 200 to 300 ms. `HapticFeedback` for switches and finished drags.
+- A choice "as the phone, light, dark" in the settings, a first start with 20 or more believable records or a short, drawn introduction, and at least one screen with something only this app has: a chart one can touch, a card that unfolds, a large figure that counts.
 - An icon of its own: `res/drawable/icon_front.xml` as one simple strong form within the middle 66 of 108 units, a colour behind it, and a splash screen in the same colour.
 
 ## Speed

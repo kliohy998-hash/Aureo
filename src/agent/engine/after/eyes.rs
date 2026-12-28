@@ -17,7 +17,7 @@ use crate::domain::Profile;
 use crate::storage::repos::code::{self, Kind, Project};
 
 /// Reviews of something new, and of a small change to what was there.
-const REVIEWS: usize = 4;
+const REVIEWS: usize = 6;
 const REVIEWS_COPY: usize = 7;
 const REVIEWS_SMALL: usize = 1;
 /// Times the model is told that it ended with faults left, and faults named then.
@@ -194,6 +194,10 @@ impl Session<'_> {
         let original = turn.looks.original.as_ref();
         turn.looks.left.clone_from(&r.seen.faults);
         turn.looks.left.append(&mut turn.looks.tried.clone());
+        if turn.large && original.is_none() {
+            let lacks = r.seen.lacks.iter().map(|l| (*l).to_string());
+            turn.looks.left.extend(lacks);
+        }
         if let Some(o) = original.filter(|_| turn.large) {
             turn.looks.left.extend(review::unlike(&r, o));
         }
