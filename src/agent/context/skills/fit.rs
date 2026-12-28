@@ -373,7 +373,7 @@ const THERE: [&str; 16] = [
     "to", "any", "changes", "better",
 ];
 /// What can be new and large.
-const THINGS: [&str; 17] = [
+const THINGS: [&str; 27] = [
     "website",
     "web site",
     "site",
@@ -391,6 +391,22 @@ const THINGS: [&str; 17] = [
     "store",
     "system",
     "blog",
+    "shop",
+    "game",
+    "calculator",
+    "tracker",
+    "planner",
+    "api",
+    "backend",
+    "chatbot",
+    "extension",
+    "clone",
+];
+/// A few words that begin like this ask about something, or for a change to it.
+const ASKS: [&str; 26] = [
+    "fix", "open", "show", "what", "which", "why", "how", "is", "are", "does", "do", "can",
+    "change", "update", "delete", "remove", "the", "my", "this", "run", "test", "check", "improve",
+    "best", "explain", "close",
 ];
 
 /// Whether something whole and new is wanted, and not a change to what is there.
@@ -406,7 +422,12 @@ pub fn wants_new(words: &str) -> bool {
         .any(|w| BEGIN.contains(&w[0]) && !THERE.contains(&w[1]));
     // "Gym website banao", "a website for my gym".
     let last = all.last().is_some_and(|w| BEGIN.contains(w));
-    begun || last || all.first().is_some_and(|w| ["a", "an", "ek"].contains(w))
+    // "Portfolio site", and nothing else.
+    let end = format!(" {} ", all.last().copied().unwrap_or_default());
+    let bare = (2..=5).contains(&all.len())
+        && holds(&end, &THINGS)
+        && !all.first().is_some_and(|w| ASKS.contains(w));
+    begun || last || bare || all.first().is_some_and(|w| ["a", "an", "ek"].contains(w))
 }
 
 /// The same for a chat, where many messages only ask about such things.
@@ -562,6 +583,10 @@ mod tests {
             "a website for my bakery",
             "gym ki website banao",
             "I want an online store",
+            "portfolio site",
+            "make a calculator",
+            "create a rest api in node for books",
+            "snake game",
         ] {
             assert!(wants_new(words), "{words}");
         }
@@ -573,6 +598,9 @@ mod tests {
             "clone apple.com site",
             "add a contact page to my website",
             "write a function that sorts names",
+            "open my website",
+            "what is an api",
+            "how do i play this game",
         ] {
             assert!(!wants_new(words), "{words}");
         }
