@@ -169,7 +169,7 @@ fn go_to(
         Target::Pilot => nav.set(Page::Pilot),
         Target::Page(_, page) => {
             // The list of projects, not the one that was open last.
-            if page == Page::Code {
+            if matches!(page, Page::Code | Page::Projects) {
                 nav.project.set(None);
             }
             nav.set(page);

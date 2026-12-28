@@ -93,7 +93,7 @@ pub fn UpdatePopup(ctx: Ctx, version: String, on_close: EventHandler<()>) -> Ele
                         div { class: "form-acts",
                             button { class: "outline", onclick: move |_| on_close.call(()), "{text::UPDATE_LATER}" }
                             button { class: "primary", onclick: get, Icon { glyph: Glyph::Download }
-                                if own && size > 0 { "{text::UPDATE_NOW} ({mb(size)})" } else if own { "{text::UPDATE_NOW}" } else { "{text::UPDATE_PAGE}" } }
+                                if own && size > 0 { "{text::UPDATE_NOW} · {mb(size)}" } else if own { "{text::UPDATE_NOW}" } else { "{text::UPDATE_PAGE}" } }
                         }
                     },
                 }

@@ -16,8 +16,19 @@
   }
   function screens() { var s = scroller(); return Math.max(1, Math.ceil((s.scrollHeight - 30) / s.clientHeight)); }
   function to(y) { var s = scroller(); s.style.scrollBehavior = 'auto'; document.documentElement.style.scrollBehavior = 'auto'; s.scrollTop = y; }
+  // Colours such as oklch() and color(srgb …) as rgba(), painted once and read back.
+  var paint = null, known = {};
+  function plain(c) {
+    if (/^(rgba?\(|transparent$|$)/.test(c)) return c;
+    if (known[c]) return known[c];
+    if (!paint) { var box = document.createElement('canvas'); box.width = box.height = 1; paint = box.getContext('2d', { willReadFrequently: true }); }
+    paint.clearRect(0, 0, 1, 1); paint.fillStyle = '#000'; paint.fillStyle = c; paint.fillRect(0, 0, 1, 1);
+    var d = paint.getImageData(0, 0, 1, 1).data;
+    return known[c] = 'rgba(' + d[0] + ', ' + d[1] + ', ' + d[2] + ', ' + (d[3] / 255).toFixed(3) + ')';
+  }
   function hex(c) {
-    var m = String(c).match(/[\d.]+/g);
+    c = plain(String(c));
+    var m = c.match(/[\d.]+/g);
     if (!m || (m.length > 3 && +m[3] < 0.05)) return '';
     return '#' + m.slice(0, 3).map(function (n) { return ('0' + Math.round(+n).toString(16)).slice(-2); }).join('');
   }
@@ -29,7 +40,7 @@
   // The colour behind words; nothing when a picture or a gradient is there.
   function behind(e) {
     for (var n = e; n && n.nodeType === 1; n = n.parentElement) {
-      var s = getComputedStyle(n), c = hex(s.backgroundColor), m = String(s.backgroundColor).match(/[\d.]+/g);
+      var s = getComputedStyle(n), c = hex(s.backgroundColor), m = plain(String(s.backgroundColor)).match(/[\d.]+/g);
       if (s.backgroundImage !== 'none' || /absolute|fixed|sticky/.test(s.position) && !c) return '';
       if (c) return m.length > 3 && +m[3] < 0.95 ? '' : c;
     }
@@ -50,6 +61,12 @@
     if (x < 1 || y < 1 || x > VW - 1 || y > VH - 1 || e.hasAttribute('data-menu-button')) return null;
     var hit = document.elementFromPoint(x, y);
     if (!hit || e.contains(hit) || hit.contains(e) || hit.closest('a,button,label') === e.closest('a,button,label') && e.closest('a,button,label')) return null;
+    // What only slides under a bar that stays can be scrolled out from under it.
+    for (var n = hit; n && n.nodeType === 1; n = n.parentElement) if (/fixed|sticky/.test(getComputedStyle(n).position) && !n.contains(e)) {
+      var bar = n.getBoundingClientRect(), all = scroller();
+      if (bar.height < VH * 0.4 && all.scrollHeight > all.clientHeight + 40) return null;
+      break;
+    }
     // Its own ornament beside it, as the line under a dot, is no fault.
     var h = hit.getBoundingClientRect();
     return h.width * h.height < 4 * Math.max(r.width * r.height, 1600) && (e.closest('li') || e.parentElement).contains(hit) ? null : hit;
@@ -176,7 +193,7 @@
       if (places.length < 220 && size >= 11 && r.left < VW && r.right > 0 && t.length < 160) places.push([t.slice(0, 80), Math.round(r.left + r.width / 2), y, size, c, back ? null : line(e, r), r]);
       if (size < 11 && t.length > 6 && tiny++ < 2) wrong('text of only ' + size + 'px: "' + t.slice(0, 40) + '"');
       if (back && ratio(c, back) < (size >= 24 ? 2.6 : 3.6) && pale++ < 4) wrong('hard to read, ' + c + ' on ' + back + ': "' + t.slice(0, 40) + '"');
-      if (s.overflow === 'hidden' && s.textOverflow !== 'ellipsis' && e.scrollHeight > e.clientHeight + 6 && e.clientHeight > 0) wrong('text is cut off: "' + t.slice(0, 50) + '"');
+      if (s.overflow === 'hidden' && s.textOverflow !== 'ellipsis' && !(parseInt(s.webkitLineClamp) > 0) && e.scrollHeight > e.clientHeight + 6 && e.clientHeight > 0) wrong('text is cut off: "' + t.slice(0, 50) + '"');
       else if (cuts < 3 && r.left < VW && r.right > 0 && cut(e, r)) { cuts++; wrong('text runs out of its box and is cut off: "' + t.slice(0, 50) + '"'); }
       if (/^h[1-6]$/.test(tag) || size >= 20 || /^(a|button)$/.test(tag) || t.length > 30)
         add(at + tag + ' ' + size + 'px/' + s.fontWeight + ' ' + c + (tag === 'button' || tag === 'a' && hex(s.backgroundColor) ? ' ' + box + ' bg ' + (hex(s.backgroundColor) || 'none') + ' radius ' + s.borderTopLeftRadius : '') + ' "' + t.slice(0, 150) + '"');
