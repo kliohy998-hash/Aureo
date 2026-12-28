@@ -4,7 +4,8 @@ use std::path::PathBuf;
 
 use dioxus::prelude::*;
 
-use super::create::{create, home, PROJECTS_DIR};
+use super::create::{create, home};
+use super::older::own_folder;
 use crate::config::code_strings as text;
 use crate::platform::FilesAccess;
 use crate::state::session::Nav;
@@ -61,12 +62,11 @@ pub fn use_opening(ctx: &Ctx, page: Nav) -> Opening {
         move |(root, wish): (String, Wish)| {
             allowed += 1;
             let root = PathBuf::from(root);
-            let own = root.join(PROJECTS_DIR);
             match wish {
                 Wish::Access => {}
                 Wish::Clone => cloning.set(Some(home(&ctx))),
                 Wish::Folder => {
-                    let start = if own.is_dir() { own } else { root.clone() };
+                    let start = own_folder(&root).unwrap_or_else(|| root.clone());
                     storage.set(root);
                     browse.set(Some(start));
                 }
