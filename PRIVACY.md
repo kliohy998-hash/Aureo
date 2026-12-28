@@ -30,10 +30,11 @@ These also stay on the phone:
 | --- | --- | --- |
 | Messages, attachments, and what a task needs, such as files of a project or the text on the screen | The model provider you added | When you send a message or start a task. Facts for the memory and titles are also made by your model; the memory can be switched off |
 | Search words, addresses of pages | Search services (Keenable, DuckDuckGo, Wikipedia, Stack Exchange, or one you added) and the pages themselves | When an answer needs the web |
+| A few words that say what a photo should show | Openverse and Wikimedia Commons, or Pexels and Pixabay when you added a key | When Swift builds a website with photos |
 | A place, a currency or the name of a program | Open-Meteo, ExchangeRate-API, CoinGecko, endoflife.date | When you ask for weather, rates, prices or versions |
 | A passage of "My files" that fits your question | The model provider you added | When you ask in a chat |
 | The description of a picture | The provider that draws it | When you use "Create a picture" |
-| Nothing but the request | GitHub, for the number of the newest version | Once a day; can be switched off under About |
+| Nothing but the request | GitHub, for the newest version of the app and its file | Once a day; can be switched off under About. The file is loaded only when you tap Update |
 | Your code, over Git | GitHub or the host you chose | When you or the agent clone, pull or push |
 | Nothing but the request | OpenRouter's public model list, Hugging Face and GitHub (voices), Ubuntu (terminal), Google (Android SDK), package sources | For lists and downloads |
 | What you say | The speech recognition of your phone, often Google's | While you dictate |

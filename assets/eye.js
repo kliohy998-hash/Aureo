@@ -59,6 +59,11 @@
   function covers(e, r) {
     var x = r.left + r.width / 2, y = r.top + r.height / 2;
     if (x < 1 || y < 1 || x > VW - 1 || y > VH - 1 || e.hasAttribute('data-menu-button')) return null;
+    // In a row that slides or folds it may be out of sight on purpose.
+    for (var q = e.parentElement; q && q !== document.body; q = q.parentElement) if (/hidden|clip|auto|scroll/.test(getComputedStyle(q).overflow)) {
+      var b = q.getBoundingClientRect();
+      if (x < b.left || x > b.right || y < b.top || y > b.bottom) return null;
+    }
     var hit = document.elementFromPoint(x, y);
     if (!hit || e.contains(hit) || hit.contains(e) || hit.closest('a,button,label') === e.closest('a,button,label') && e.closest('a,button,label')) return null;
     // What only slides under a bar that stays can be scrolled out from under it.

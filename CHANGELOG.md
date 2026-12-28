@@ -5,6 +5,31 @@ All changes that people notice are written here. The format follows
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-28
+
+### Added
+
+- **Updates inside the app.** A card says what is new. One tap loads the new version with its progress, checks the file and opens
+  Android's installer. A download that broke off goes on where it stopped.
+- **Premium results from a few words.** Swift turns a short wish into a full brief first: pages, real content, a look of its own, light
+  and dark, every screen size, motion, and something in it that works. It holds for HTML, React, Vue, .NET, PHP, Flutter and Android.
+- **"Build it with Swift"** over the message box, when you ask for a whole app or site in a chat.
+- Free photos for websites without any key, from Openverse and Wikimedia Commons, with the names of their makers.
+
+### Changed
+
+- Work with a framework is now started, looked at on phone and desktop, and improved before it counts as finished. Until now only
+  plain HTML pages were.
+- The check of finished pages looks at both themes, the switch between them, motion and sizes of type, up to 6 times.
+
+### Fixed
+
+- The button "Allow all, one by one" lay over the text beneath it in Settings, Permissions.
+- Photos of Vite, SvelteKit, .NET, Laravel and Django projects are saved where the framework serves them.
+- "Projects", opened by Flora or a notification, showed the project that was open instead of the list.
+- The check of pages took modern CSS colours, shortened texts, swipe rows and fixed bars for faults.
+- The sign before a command stood on a line of its own.
+
 ## [1.4.1] - 2026-12-28
 
 ### Fixed
@@ -149,7 +174,8 @@ The first public release.
 - The app's own voice in English and Hindi, which runs on the phone.
 - Memory, backups, usage figures, light and dark themes, a widget and shortcuts.
 
-[Unreleased]: https://github.com/mukeshjena/Aureo/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/mukeshjena/Aureo/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/mukeshjena/Aureo/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/mukeshjena/Aureo/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/mukeshjena/Aureo/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/mukeshjena/Aureo/compare/v1.2.2...v1.3.0

@@ -127,7 +127,7 @@ Chat uses medium and large coding work uses high unless changed. A level that a 
 - Answers list their sources, which open in a panel.
 - Fetched directly: weather (Open-Meteo), exchange rates (open.er-api.com), coin prices (CoinGecko), software
   versions (endoflife.date) and programming answers (Stack Exchange).
-- Free photos for websites from Pexels and Pixabay, with the person's key.
+- Free photos for websites from Openverse and Wikimedia Commons without a key, and from Pexels and Pixabay with the person's key.
 
 ## Memory
 
@@ -211,6 +211,12 @@ is there where the same need not be asked again. While the app is not on the scr
 - Project rules are read from `AGENTS.md`, `AUREO.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules` and
   `.github/copilot-instructions.md`.
 
+### From a few words to finished work
+"Create a website for my gym" is enough, with any technology or none. Swift first writes the brief that a studio would ask for: who
+it is for, what an expert would expect in it, the pages, the look, and something in it that really works. The same standard holds for
+HTML, React, Vue, Next.js, .NET, PHP, Python, Flutter and Android: a design of its own, light and dark with a switch, every screen
+size, real content, motion and all states. In a chat, "Build it with Swift" appears over the message box when you ask for a whole app or site.
+
 ### Looking inside software with REA
 [REA](https://rea.tools) (Reverse Engineer Anything, MIT) is in the Market. With it Swift can explain how a feature of an app,
 a package or a web bundle works, show the evidence, and build a version of its own for your project. Use it for software that
@@ -220,7 +226,7 @@ needs Ghidra and code of some APKs JADX, which do not come with it.
 ### Design kit
 Websites can use a supplied kit: 12 looks in light and dark (hearth, noir, atelier, grove, harbor, signal, circuit, pop,
 sport, paper, travel, product), ready parts, 293 icons and script helpers. The app adds the parts a page
-names, and real photos when a photo key exists.
+names, and real photos.
 
 ### Checks before work counts as finished
 1. Code that has to be compiled is built or tested before the work may end. TypeScript, Rust, Go, .NET, Dart and others are checked
@@ -229,8 +235,10 @@ names, and real photos when a photo key exists.
 3. Links to missing files are reported back to the model.
 4. Changed pages are opened unseen at phone and desktop width and their buttons are pressed. Errors go back to the model
    for repair, for up to 8 rounds.
-5. The model is shown pictures of the result and judges it: up to 4 times for new work, 7 for a copy of a website and once
-   for a small change. A model that cannot see gets a description from one that can.
+5. The model is shown pictures of the result and judges it: up to 6 times for new work, 7 for a copy of a website and once
+   for a small change. Pages of a framework are seen at their running server, so React, .NET and the others are judged like
+   plain pages. The app measures too: amount of content, contrast in both themes, a switch between them, motion, sizes of type,
+   things that overlap, and what cannot be tapped. A model that cannot see gets a description from one that can.
 6. An Android app Swift built is installed, after you confirm it, opened, and its first screen is looked at.
 7. Your own automatic steps run, such as a formatter after each change or tests at the end. They are set in the options of the project.
 8. A copied website is compared with the original by amount of content and position.
@@ -379,7 +387,8 @@ What each permission is for is written in [PERMISSIONS.md](PERMISSIONS.md).
 | Settings | Profile, Providers, Provider models, Behaviour, Instructions, Memory, Web search, Usage, Appearance, Permissions, Data controls, About |
 
 **Looking after the app.** Automatic backups every day or week, of which the newest 5 are kept, with a password if you like. A page
-shows what copies and packages of builds take up, and frees it. A notice says when there is a new version, and a crash log stays on
+shows what copies and packages of builds take up, and frees it. A card says when there is a new version and what is new in it. It is
+loaded in the app, checked against the published SHA-256 sum, and given to Android to install; a broken download goes on where it stopped. A crash log stays on
 the phone until you share it.
 
 Appearance has light and dark themes and accent colours. First-time users are led through a welcome screen.
