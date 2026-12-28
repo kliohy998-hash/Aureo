@@ -3,6 +3,7 @@
 
 mod browser;
 pub mod create;
+mod older;
 mod opening;
 mod row;
 pub mod shelf;
@@ -11,8 +12,10 @@ use std::path::PathBuf;
 
 use dioxus::prelude::*;
 
-use crate::agent::run;
-use crate::config::{code_strings as text, strings, terminal_strings, work_strings as words};
+use crate::agent::{jobs, run};
+use crate::config::{
+    care_strings as care, code_strings as text, strings, terminal_strings, work_strings as words,
+};
 use crate::state::session::{drafts, Nav, Page, Sheet};
 use crate::state::Ctx;
 use crate::ui::chat::dictation::Dictation;
@@ -107,6 +110,34 @@ fn use_browser_back(page: Nav, mut browse: Signal<Option<PathBuf>>) {
     });
 }
 
+/// Offers to bring over what an earlier version of the app left in its own folder.
+#[component]
+fn OldProjects(ctx: Ctx, page: Nav, storage: PathBuf, mut at: Signal<Option<PathBuf>>) -> Element {
+    let mut page = page;
+    let mut count = use_signal(|| older::waiting(&storage));
+    if !cfg!(target_os = "android") || count() == 0 {
+        return rsx! {};
+    }
+    rsx! {
+        div { class: "old-projects",
+            strong { "{care::OLD_TITLE}" }
+            p { class: "muted", "{count} {care::OLD_WHY}" }
+            button { class: "solid", onclick: move |_| {
+                let busy = |id: &str| run::is_running(id) || jobs::runs_in(id);
+                let (moved, left) = older::bring(&ctx.db, &ctx.owner_id, &storage, busy);
+                crate::ui::toast(&match left {
+                    0 => format!("{moved} {}", care::OLD_MOVED),
+                    _ => format!("{moved} {} {left} {}", care::OLD_MOVED, care::OLD_LEFT),
+                });
+                count.set(left);
+                // The list below shows them where they are now.
+                at.set(older::own_folder(&storage));
+                page.version += 1;
+            }, Icon { glyph: Glyph::Folder } "{care::OLD_MOVE}" }
+        }
+    }
+}
+
 #[component]
 pub fn Projects(ctx: Ctx, view: Signal<PhoneView>, mut page: Nav) -> Element {
     let opening = use_opening(&ctx, page);
@@ -128,6 +159,7 @@ pub fn Projects(ctx: Ctx, view: Signal<PhoneView>, mut page: Nav) -> Element {
             div { class: "page", div { class: "column code-start",
                 if let Some(e) = (opening.error)() { div { class: "error", role: "alert", span { "{e}" } } }
                 if browse().is_some() {
+                    OldProjects { ctx: ctx.clone(), page, storage: (opening.storage)(), at: browse }
                     Browser { root: (opening.storage)(), at: browse, on_pick: move |dir: PathBuf| {
                         browse.set(None);
                         opening.open.call((dir.to_string_lossy().into_owned(), name_of(&dir)));

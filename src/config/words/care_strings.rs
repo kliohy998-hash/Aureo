@@ -197,3 +197,10 @@ pub const PERM_ALL_HINT: &str =
 pub const OB_PERM_TITLE: &str = "Permissions";
 pub const OB_PERM_BODY: &str =
     "Allow what you want to use. You can skip any of them and change it later in Settings.";
+
+/// Projects from when the app was called NyxAI.
+pub const OLD_TITLE: &str = "Projects in the old folder";
+pub const OLD_WHY: &str = "still in Documents/NyxAI-Projects. Move them to Aureo-Projects, and they open from there. Nothing is written over.";
+pub const OLD_MOVE: &str = "Move to Aureo-Projects";
+pub const OLD_MOVED: &str = "moved to Aureo-Projects.";
+pub const OLD_LEFT: &str = "left, because they are in use or could not be moved.";

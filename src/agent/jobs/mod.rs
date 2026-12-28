@@ -361,6 +361,16 @@ pub fn running(at: &Place) -> usize {
     of(at).iter().filter(|j| j.end().is_none()).count()
 }
 
+/// Whether anything of the project runs in the background, in any conversation.
+pub fn runs_in(project: &str) -> bool {
+    let all: Vec<_> = lock(&JOBS)
+        .iter()
+        .filter(|j| j.at.project == project)
+        .cloned()
+        .collect();
+    all.iter().any(|j| j.end().is_none())
+}
+
 /// The job a model means: by name, by its file, or the only one there is.
 pub fn named(at: &Place, name: &str) -> Result<Arc<Job>, String> {
     let file = name.trim().rsplit(['/', '\\']).next().unwrap_or_default();

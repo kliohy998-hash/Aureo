@@ -5,6 +5,18 @@ All changes that people notice are written here. The format follows
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-28
+
+### Fixed
+
+- "Use folder" opens in `Documents/Aureo-Projects`, which is made when it is missing. Until now a person without that folder found
+  only the one of the earlier name, `NyxAI-Projects`.
+
+### Added
+
+- Projects that are still in `Documents/NyxAI-Projects` can be moved over with one tap. Nothing is written over, projects at work
+  stay until they are done, and the old folder goes once it is empty.
+
 ## [1.4.0] - 2026-12-27
 
 ### Added
@@ -137,7 +149,8 @@ The first public release.
 - The app's own voice in English and Hindi, which runs on the phone.
 - Memory, backups, usage figures, light and dark themes, a widget and shortcuts.
 
-[Unreleased]: https://github.com/mukeshjena/Aureo/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/mukeshjena/Aureo/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/mukeshjena/Aureo/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/mukeshjena/Aureo/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/mukeshjena/Aureo/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/mukeshjena/Aureo/compare/v1.2.1...v1.2.2

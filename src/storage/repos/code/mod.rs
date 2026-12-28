@@ -198,6 +198,15 @@ pub fn update(db: &Db, owner: &str, p: &Project) -> Result<(), StorageError> {
     Ok(())
 }
 
+/// The folder of the project is somewhere else now.
+pub fn moved(db: &Db, owner: &str, id: &str, root: &str) -> Result<(), StorageError> {
+    db.lock()?.execute(
+        "UPDATE code_projects SET root = ?3 WHERE owner_id = ?1 AND id = ?2",
+        params![owner, id, root],
+    )?;
+    Ok(())
+}
+
 /// Makes `session` the open conversation.
 pub fn open(db: &Db, owner: &str, project: &str, session: i64) -> Result<(), StorageError> {
     db.lock()?.execute(
