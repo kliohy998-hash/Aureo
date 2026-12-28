@@ -46,7 +46,7 @@ a{color:inherit}:focus-visible{outline:3px solid currentColor;outline-offset:3px
 - Space: one unit (8 px), little inside a group, much between groups, `--gap` between sections. Edges line up through the whole page.
 - Grid children get `min-width:0`. Text over a photo needs a dark or light area below it that you made, not luck.
 - Corners, lines, shadows: decide one way and keep it. Sharp or soft, lines or areas, hardly ever a shadow.
-- Dark mode when the subject lives at night or it is an app: `color-scheme:light dark` with `light-dark(#fff,#111)` values, all pairs readable (4.5:1). A site with a strong colour world may keep one theme.
+- Light AND dark, always, both designed: colours only as tokens on `:root{color-scheme:light}`, the other set under `@media(prefers-color-scheme:dark){:root:not([data-theme=light]){…}}` and `[data-theme=dark]{…}`, or once with `light-dark(#fff,#111)` and `color-scheme`. The dark one is no inversion: a ground with a tint of the subject, raised areas lighter, softened white, a brighter accent, photos a little dimmed, every pair 4.5:1. A button in the bar (`aria-label="Dark theme"`, sun and moon) sets `data-theme` on `html`, keeps it in localStorage, and a line in the head sets it before the first paint. The app takes pictures of both.
 
 ## 7. Details that separate good from ready-made
 - The bar: name with a drawn sign (inline SVG, a simple shape from the idea), 3 to 6 links, one action. It changes when the page moves on. On phones a menu that fills the screen with large words and closes with Escape and on a tap. (A trap: when the button swaps its icon, `bar.contains(event.target)` is false for the old icon and the menu closes at once; ask `event.composedPath().includes(bar)`.)
@@ -66,14 +66,7 @@ Not the wide page squeezed. The headline is sized by `vw` so that it breaks wher
 ## 9. Pictures
 - Write `<img src="photos/roaster-pouring-green-beans.jpg" alt="…" width="1200" height="800">` with 3 to 5 plain words a photographer would use. The app looks for a real photo by that name, saves it there and tells you what it shows. For an upright one put "portrait" or "tall" into the name. Different names give different photos. Food, places, travel, fashion, homes and people live from 6 to 14 good ones.
 - After they arrive, look at them (`<aureo:look path="photos/NAME.jpg"/>`): do they fit the words, the light, each other? Rename to ask for another. Bring strangers together with one treatment: the same crop, or one filter such as `filter:saturate(.8) contrast(1.05)`.
-- When the app says there is no photo, nothing may look broken. With a terminal, ask Openverse, which needs no key. It allows about ten searches a DAY: one or two broad words for the whole subject ("coffee cafe"), keep the answer in a file and choose several pictures from it, never one search per picture. When it answers 429, do not ask again before the time in its Retry-After has passed.
-```sh
-curl -s -o found.json "https://api.openverse.org/v1/images/?q=coffee+cafe&license=cc0,pdm,by&size=large&page_size=20"
-python3 -c "import json
-for p in json.load(open('found.json'))['results']: print(p['width'],p['height'],p['license'],p['creator'],[t['name'] for t in p['tags']][:8],p['thumbnail'])"
-curl -s -o photos/NAME.jpg "THUMBNAIL?full_size=true"   # this address works also where the first host refuses downloads
-```
-  Check that each file is a picture (`file photos/*`), look at them, and name the makers of "by" pictures in the footer. Is there nothing good either, change the design: large type, colour areas, drawings in SVG, a pattern from the idea. Never leave a grey box or a broken picture, and do not link to pictures on other servers.
+- The app asks the person's photo service, then two open collections. Where it still finds nothing, nothing may look broken: ask once more with other, plainer words in the name, and else change the design: large type, colour areas, drawings in SVG, a pattern from the idea. Never leave a grey box or a broken picture, do not link to pictures on other servers, and name the makers of CC BY photos in small print.
 - Software shows itself: its real screen, built from markup with believable data.
 
 ## 10. Look, criticise, improve: at least twice

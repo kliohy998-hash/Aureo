@@ -26,7 +26,7 @@
 
 /* ---- phones: the sidebar is frosted glass over the screen you were on ---- */
 @media (max-width: 760px) {
-  .sidebar { background: color-mix(in srgb, var(--card) 52%, transparent); -webkit-backdrop-filter: blur(34px) saturate(1.4); backdrop-filter: blur(34px) saturate(1.4); }
+  .sidebar { background: color-mix(in srgb, var(--card) 88%, transparent); -webkit-backdrop-filter: blur(34px) saturate(1.4); backdrop-filter: blur(34px) saturate(1.4); }
   .shell.drawer-open .main { transform: none; }
   .scrim { background: transparent; }
 }

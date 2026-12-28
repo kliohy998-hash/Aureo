@@ -105,7 +105,7 @@
 /* on a phone it is a whole page, like the one on the left */
 @media (max-width: 760px) {
   .side-scrim { background: transparent; animation: none; }
-  .side-right { width: 100%; background: color-mix(in srgb, var(--card) 52%, transparent); -webkit-backdrop-filter: blur(34px) saturate(1.4); backdrop-filter: blur(34px) saturate(1.4); border: 0; border-radius: 0; box-shadow: none; }
+  .side-right { width: 100%; background: color-mix(in srgb, var(--card) 88%, transparent); -webkit-backdrop-filter: blur(34px) saturate(1.4); backdrop-filter: blur(34px) saturate(1.4); border: 0; border-radius: 0; box-shadow: none; }
   .side-right-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; padding: calc(12px + var(--sat)) 14px 12px; } .side-right-head strong { grid-column: 2; grid-row: 1; text-align: center; font-size: 18px; }
   .side-right-head .page-back { display: inline-grid; grid-column: 1; grid-row: 1; } .side-right-head .side-shut { display: none; }
   .side-right-body { width: 100%; max-width: var(--col); margin: 0 auto; }

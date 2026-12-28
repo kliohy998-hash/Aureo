@@ -16,8 +16,19 @@
   }
   function screens() { var s = scroller(); return Math.max(1, Math.ceil((s.scrollHeight - 30) / s.clientHeight)); }
   function to(y) { var s = scroller(); s.style.scrollBehavior = 'auto'; document.documentElement.style.scrollBehavior = 'auto'; s.scrollTop = y; }
+  // Colours such as oklch() and color(srgb …) as rgba(), painted once and read back.
+  var paint = null, known = {};
+  function plain(c) {
+    if (/^(rgba?\(|transparent$|$)/.test(c)) return c;
+    if (known[c]) return known[c];
+    if (!paint) { var box = document.createElement('canvas'); box.width = box.height = 1; paint = box.getContext('2d', { willReadFrequently: true }); }
+    paint.clearRect(0, 0, 1, 1); paint.fillStyle = '#000'; paint.fillStyle = c; paint.fillRect(0, 0, 1, 1);
+    var d = paint.getImageData(0, 0, 1, 1).data;
+    return known[c] = 'rgba(' + d[0] + ', ' + d[1] + ', ' + d[2] + ', ' + (d[3] / 255).toFixed(3) + ')';
+  }
   function hex(c) {
-    var m = String(c).match(/[\d.]+/g);
+    c = plain(String(c));
+    var m = c.match(/[\d.]+/g);
     if (!m || (m.length > 3 && +m[3] < 0.05)) return '';
     return '#' + m.slice(0, 3).map(function (n) { return ('0' + Math.round(+n).toString(16)).slice(-2); }).join('');
   }
@@ -29,7 +40,7 @@
   // The colour behind words; nothing when a picture or a gradient is there.
   function behind(e) {
     for (var n = e; n && n.nodeType === 1; n = n.parentElement) {
-      var s = getComputedStyle(n), c = hex(s.backgroundColor), m = String(s.backgroundColor).match(/[\d.]+/g);
+      var s = getComputedStyle(n), c = hex(s.backgroundColor), m = plain(String(s.backgroundColor)).match(/[\d.]+/g);
       if (s.backgroundImage !== 'none' || /absolute|fixed|sticky/.test(s.position) && !c) return '';
       if (c) return m.length > 3 && +m[3] < 0.95 ? '' : c;
     }
@@ -48,8 +59,19 @@
   function covers(e, r) {
     var x = r.left + r.width / 2, y = r.top + r.height / 2;
     if (x < 1 || y < 1 || x > VW - 1 || y > VH - 1 || e.hasAttribute('data-menu-button')) return null;
+    // In a row that slides or folds it may be out of sight on purpose.
+    for (var q = e.parentElement; q && q !== document.body; q = q.parentElement) if (/hidden|clip|auto|scroll/.test(getComputedStyle(q).overflow)) {
+      var b = q.getBoundingClientRect();
+      if (x < b.left || x > b.right || y < b.top || y > b.bottom) return null;
+    }
     var hit = document.elementFromPoint(x, y);
     if (!hit || e.contains(hit) || hit.contains(e) || hit.closest('a,button,label') === e.closest('a,button,label') && e.closest('a,button,label')) return null;
+    // What only slides under a bar that stays can be scrolled out from under it.
+    for (var n = hit; n && n.nodeType === 1; n = n.parentElement) if (/fixed|sticky/.test(getComputedStyle(n).position) && !n.contains(e)) {
+      var bar = n.getBoundingClientRect(), all = scroller();
+      if (bar.height < VH * 0.4 && all.scrollHeight > all.clientHeight + 40) return null;
+      break;
+    }
     // Its own ornament beside it, as the line under a dot, is no fault.
     var h = hit.getBoundingClientRect();
     return h.width * h.height < 4 * Math.max(r.width * r.height, 1600) && (e.closest('li') || e.parentElement).contains(hit) ? null : hit;
@@ -87,6 +109,47 @@
       }
     });
     return best;
+  }
+  // Whether the page has a second theme, tried out and put back; a way to choose it; whether
+  // anything moves or answers; and how much larger the largest words are than the running text.
+  function turn() {
+    var root = document.documentElement, now = light(behind(document.body) || hex(getComputedStyle(document.body).backgroundColor) || '#ffffff') < 0.2;
+    var to = now ? 'light' : 'dark', from = now ? 'dark' : 'light';
+    root.setAttribute('data-theme', to); root.setAttribute('data-bs-theme', to); root.classList.add(to); root.classList.remove(from);
+    return to;
+  }
+  function ground() { var b = getComputedStyle(document.body), r = getComputedStyle(document.documentElement); return hex(b.backgroundColor) + hex(r.backgroundColor) + hex(b.color); }
+  function skill() {
+    var root = document.documentElement, was = [root.getAttribute('data-theme'), root.getAttribute('data-bs-theme'), root.className];
+    var still = document.createElement('style');
+    still.textContent = '*{transition:none!important}';
+    document.head.appendChild(still);
+    var before = ground(); turn();
+    var themes = ground() !== before;
+    ['data-theme', 'data-bs-theme'].forEach(function (n, i) { if (was[i] === null) root.removeAttribute(n); else root.setAttribute(n, was[i]); });
+    root.className = was[2]; ground(); still.remove();
+    var moves = 0;
+    function rules(list) {
+      for (var i = 0; i < list.length && i < 4000; i++) {
+        var x = list[i];
+        if (x.media && /prefers-color-scheme/.test(x.media.mediaText)) themes = true;
+        if (x.cssRules && x.cssRules.length) rules(x.cssRules);
+        if (x.selectorText && /:hover/.test(x.selectorText)) moves++;
+        if (x.style && (x.style.animationName && x.style.animationName !== 'none' || x.style.transitionDuration && x.style.transitionDuration !== '0s')) moves++;
+      }
+    }
+    Array.prototype.forEach.call(document.styleSheets, function (s) { try { rules(s.cssRules); } catch (e) { moves += 3; } });
+    var toggle = Array.prototype.some.call(document.querySelectorAll('button,input,select,[role=switch],a'), function (e) {
+      return /theme|dark|light mode|appearance|colou?r mode/i.test([e.id, typeof e.className === 'string' ? e.className : '', e.getAttribute('aria-label'), e.title, e.name, Object.keys(e.dataset).join(' '), e.tagName === 'BUTTON' ? (e.textContent || '').slice(0, 40) : ''].join(' '));
+    });
+    var sizes = {}, most = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('body *'), function (e, i) {
+      if (i > 5000 || !own(e) || e.getBoundingClientRect().width < 2) return;
+      var px = Math.round(parseFloat(getComputedStyle(e).fontSize)); most = Math.max(most, px);
+      if (/^(P|LI|TD|SPAN|DIV)$/.test(e.tagName)) sizes[px] = (sizes[px] || 0) + words(e).length;
+    });
+    var run = +Object.keys(sizes).sort(function (a, b) { return sizes[b] - sizes[a]; })[0] || 16;
+    return { themes: themes, toggle: toggle, moves: moves, large: Math.round(most / run * 10) / 10 };
   }
   function tell() {
     to(0);
@@ -135,7 +198,7 @@
       if (places.length < 220 && size >= 11 && r.left < VW && r.right > 0 && t.length < 160) places.push([t.slice(0, 80), Math.round(r.left + r.width / 2), y, size, c, back ? null : line(e, r), r]);
       if (size < 11 && t.length > 6 && tiny++ < 2) wrong('text of only ' + size + 'px: "' + t.slice(0, 40) + '"');
       if (back && ratio(c, back) < (size >= 24 ? 2.6 : 3.6) && pale++ < 4) wrong('hard to read, ' + c + ' on ' + back + ': "' + t.slice(0, 40) + '"');
-      if (s.overflow === 'hidden' && s.textOverflow !== 'ellipsis' && e.scrollHeight > e.clientHeight + 6 && e.clientHeight > 0) wrong('text is cut off: "' + t.slice(0, 50) + '"');
+      if (s.overflow === 'hidden' && s.textOverflow !== 'ellipsis' && !(parseInt(s.webkitLineClamp) > 0) && e.scrollHeight > e.clientHeight + 6 && e.clientHeight > 0) wrong('text is cut off: "' + t.slice(0, 50) + '"');
       else if (cuts < 3 && r.left < VW && r.right > 0 && cut(e, r)) { cuts++; wrong('text runs out of its box and is cut off: "' + t.slice(0, 50) + '"'); }
       if (/^h[1-6]$/.test(tag) || size >= 20 || /^(a|button)$/.test(tag) || t.length > 30)
         add(at + tag + ' ' + size + 'px/' + s.fontWeight + ' ' + c + (tag === 'button' || tag === 'a' && hex(s.backgroundColor) ? ' ' + box + ' bg ' + (hex(s.backgroundColor) || 'none') + ' radius ' + s.borderTopLeftRadius : '') + ' "' + t.slice(0, 150) + '"');
@@ -153,12 +216,13 @@
     if (links && dead / links > 0.3 && dead > 3) wrong(dead + ' of ' + links + ' links lead nowhere');
     var body = getComputedStyle(document.body);
     return JSON.stringify({ title: document.title, wide: VW, high: scroller().scrollHeight, words: seen, pictures: pics + document.querySelectorAll('svg,canvas').length, photos: pics, parts: parts, links: links,
-      fonts: top(fonts, 5), colours: top(colours, 6), back: hex(body.backgroundColor) || '#ffffff', wrong: bad, outline: out, over: over, lie: lie, places: places });
+      fonts: top(fonts, 5), colours: top(colours, 6), skill: skill(), back: hex(body.backgroundColor) || '#ffffff', wrong: bad, outline: out, over: over, lie: lie, places: places });
   }
   window.aureoEye = {
     wake: function (most) { var n = Math.min(screens(), most), i = 0; (function next() { if (i > n) return; to(i++ * VH * 0.9); setTimeout(next, 320); })(); return screens(); },
     top: function () { to(0); return screens(); },
     go: function (i) { to(i * scroller().clientHeight); return 1; },
     tell: tell,
+    turn: turn,
   };
 })();

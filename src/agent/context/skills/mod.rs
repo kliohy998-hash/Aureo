@@ -112,6 +112,9 @@ pub fn handed(ctx: &Ctx, words: &str, before: &[Entry], files: bool) -> Option<(
         live.any(|e| e.kind == Kind::Result && e.meta.contains(&path))
     };
     let mut ids = fit::fitting(words);
+    if fit::wants_new(words) {
+        ids.insert(0, fit::BRIEF);
+    }
     ids.retain(|id| !known(id) && (files || *id != fit::FILES));
     let found = texts(ctx, &ids);
     if found.is_empty() {
@@ -145,6 +148,11 @@ pub fn is_repair(words: &str) -> bool {
     fit::is_repair(words)
 }
 
+/// Whether a whole app or site is wanted, which Swift makes better than a chat.
+pub fn is_order(words: &str) -> bool {
+    fit::wants_new(words)
+}
+
 /// Whether the message `words` of a chat asks for something to be made.
 pub fn is_work(words: &str) -> bool {
     !fit::asked_for(words).is_empty()
@@ -154,6 +162,9 @@ pub fn is_work(words: &str) -> bool {
 /// terminal to make them with.
 pub fn for_chat(ctx: &Ctx, words: &str, files: bool) -> Option<String> {
     let mut ids = fit::asked_for(words);
+    if files && !ids.is_empty() && fit::wants_new(words) {
+        ids.insert(0, fit::BRIEF);
+    }
     ids.retain(|id| files || *id != fit::FILES);
     let found = texts(ctx, &ids);
     let found: Vec<&str> = found.iter().map(|(_, t)| t.trim()).collect();

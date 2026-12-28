@@ -330,12 +330,15 @@ pub fn fitting(words: &str) -> Vec<&'static str> {
     if program && !chosen {
         out.insert(0, STACK);
     }
+    // What is built with a web framework is seen, also when nobody speaks of its look.
+    let web = |o: &&str| ["react", "frameworks"].contains(o);
+    let framed = out.iter().any(web) && holds(&text, &MAKING) && holds(&text, &PROGRAM);
     // The look of a page says nothing about a slide, a sheet or a printed page.
     let look = CALLS.iter().find(|(id, _)| *id == LOOK);
     let shown = page || look.is_some_and(|(_, calls)| holds(&text, calls));
     let printed = out.iter().any(|o| MAKES.contains(o));
     let native = out.iter().any(|o| native(o)) && !page;
-    if !printed && !native && (shown || out.iter().any(|o| SEEN.contains(o))) {
+    if !printed && !native && (shown || framed || out.iter().any(|o| SEEN.contains(o))) {
         out.push(LOOK);
     }
     // A resume has its own way to a PDF.
@@ -355,6 +358,76 @@ pub fn fitting(words: &str) -> Vec<&'static str> {
         out.push(FILES);
     }
     out
+}
+
+/// The one that makes a full order out of a few words.
+pub const BRIEF: &str = "brief";
+/// What people begin something new with.
+const BEGIN: [&str; 17] = [
+    "make", "create", "build", "design", "develop", "generate", "code", "need", "want", "give",
+    "write", "banao", "bana", "banado", "banaye", "chahiye", "start",
+];
+/// After such a verb: something that is there already.
+const THERE: [&str; 16] = [
+    "the", "this", "that", "it", "its", "these", "those", "them", "sure", "every", "all", "your",
+    "to", "any", "changes", "better",
+];
+/// What can be new and large.
+const THINGS: [&str; 27] = [
+    "website",
+    "web site",
+    "site",
+    "webpage",
+    "web page",
+    "landing page",
+    "homepage",
+    "portfolio",
+    "app",
+    "webapp",
+    "application",
+    "software",
+    "dashboard",
+    "platform",
+    "store",
+    "system",
+    "blog",
+    "shop",
+    "game",
+    "calculator",
+    "tracker",
+    "planner",
+    "api",
+    "backend",
+    "chatbot",
+    "extension",
+    "clone",
+];
+/// A few words that begin like this ask about something, or for a change to it.
+const ASKS: [&str; 26] = [
+    "fix", "open", "show", "what", "which", "why", "how", "is", "are", "does", "do", "can",
+    "change", "update", "delete", "remove", "the", "my", "this", "run", "test", "check", "improve",
+    "best", "explain", "close",
+];
+
+/// Whether something whole and new is wanted, and not a change to what is there.
+pub fn wants_new(words: &str) -> bool {
+    let text = plain(words);
+    let small = holds(&text, &["a file", "text file", "typo"]);
+    if small || !holds(&text, &THINGS) || is_clone(words, &text) {
+        return false;
+    }
+    let all: Vec<&str> = text.split_whitespace().collect();
+    let begun = all
+        .windows(2)
+        .any(|w| BEGIN.contains(&w[0]) && !THERE.contains(&w[1]));
+    // "Gym website banao", "a website for my gym".
+    let last = all.last().is_some_and(|w| BEGIN.contains(w));
+    // "Portfolio site", and nothing else.
+    let end = format!(" {} ", all.last().copied().unwrap_or_default());
+    let bare = (2..=5).contains(&all.len())
+        && holds(&end, &THINGS)
+        && !all.first().is_some_and(|w| ASKS.contains(w));
+    begun || last || bare || all.first().is_some_and(|w| ["a", "an", "ek"].contains(w))
 }
 
 /// The same for a chat, where many messages only ask about such things.
@@ -498,6 +571,46 @@ mod tests {
             assert!(!fitting(words).contains(&"android"), "{words}");
         }
         assert!(!is_dotnet("look at example.net") && is_dotnet("use C#, please"));
+    }
+
+    #[test]
+    fn a_few_words_become_a_whole_order() {
+        for words in [
+            "Create website for my gym",
+            "create a website with react",
+            "build me a gym app in blazor",
+            "Make a dashboard for sales using dotnet",
+            "a website for my bakery",
+            "gym ki website banao",
+            "I want an online store",
+            "portfolio site",
+            "make a calculator",
+            "create a rest api in node for books",
+            "snake game",
+        ] {
+            assert!(wants_new(words), "{words}");
+        }
+        for words in [
+            "make the header of my website bigger",
+            "make it responsive, the site looks bad",
+            "why does my app crash",
+            "fix the login of the app",
+            "clone apple.com site",
+            "add a contact page to my website",
+            "write a function that sorts names",
+            "open my website",
+            "what is an api",
+            "how do i play this game",
+        ] {
+            assert!(!wants_new(words), "{words}");
+        }
+        for words in [
+            "create a React + Vite application for orders",
+            "build an application with vue for my clinic",
+            "make a website in .net",
+        ] {
+            assert!(fitting(words).contains(&LOOK), "{words}");
+        }
     }
 
     #[test]

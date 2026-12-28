@@ -6,7 +6,6 @@ use crate::agent::kit;
 use crate::agent::undo;
 use crate::agent::workspace::Workspace;
 use crate::config::code_strings as text;
-use crate::online::photos;
 
 impl Session<'_> {
     fn put(&self, ws: &Workspace, turn: i64, path: &str, content: &str) -> bool {
@@ -35,11 +34,7 @@ impl Session<'_> {
         if missing.is_empty() || self.run.is_stopped() {
             return out;
         }
-        let first = turn.sought.is_empty();
         turn.sought.extend(missing.iter().cloned());
-        if !first && !photos::ready() {
-            return out; // Said once is enough.
-        }
         self.run
             .update(|l| l.status = text::FINDING_PHOTOS.to_string());
         let drawn = changed.iter().any(|p| kit::draws(ws, p, "photos/"));

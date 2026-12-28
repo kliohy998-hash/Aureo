@@ -10,7 +10,7 @@ pub const ALWAYS: &str = "Always on";
 
 pub const PHOTOS: &str = "Photos for websites";
 pub const PHOTOS_HOW: &str =
-    "With a key of one of these, the coding agent can put real, free photos into the websites it builds.";
+    "Swift finds free photos for websites by itself. With a key of one of these it finds more and better ones.";
 pub const ABOUT_PEXELS: &str = "Free key, very good photos";
 pub const ABOUT_PIXABAY: &str = "Free key, many photos and drawings";
 pub const KEY_SET: &str = "Key set";

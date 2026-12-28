@@ -3,13 +3,14 @@
 use dioxus::prelude::*;
 use serde::Deserialize;
 
-use crate::config::{care_strings as text, strings};
+use crate::config::{care_strings as care, care_strings as text, strings};
 use crate::services::metrics::{estimate_tokens, estimate_wait_secs};
 use crate::state::session::{drafts, Nav, Target, Tool};
 use crate::ui::chat::dictation::Dictation;
 use crate::ui::chat_head::brought::QuickAsk;
 use crate::ui::components::forms::tap::Sent;
 use crate::ui::components::icon::{Glyph, Icon};
+use crate::ui::components::logo::{Area, Sign};
 
 /// Inputs for the pre-send estimate.
 #[derive(Clone, Copy, PartialEq, Default)]
@@ -87,6 +88,8 @@ pub fn Composer(
     show_estimate: bool,
     on_send: EventHandler<String>,
     on_stop: EventHandler<()>,
+    /// Gives the words to Swift.
+    on_build: EventHandler<String>,
     mut prefill: Signal<Option<String>>,
     on_plus: EventHandler<()>,
     mut page: Nav,
@@ -207,6 +210,12 @@ pub fn Composer(
     let quick = !busy
         && drafts::is_brought(&place.read())
         && (!files.read().is_empty() || !text.read().trim().is_empty());
+    // A whole app or site: Swift builds it, runs it and looks at the result.
+    let order = !busy
+        && page.photos.read().is_empty()
+        && files.read().is_empty()
+        && crate::agent::shell::possible()
+        && crate::agent::context::skills::is_order(&text.read());
     let prompt_tokens =
         estimate.history_tokens + estimate_tokens(&text.read(), estimate.chars_per_token);
     let wait = match estimate_wait_secs(
@@ -234,6 +243,18 @@ pub fn Composer(
                         drafts::drop_brought(number);
                         page.brought.set(number + 1);
                     },
+                }
+            }
+            if order && (page.tool)() == Tool::None {
+                button { class: "to-swift", onclick: move |_| {
+                        let words = text.peek().trim().to_string();
+                        drafts::set(&place.peek(), "");
+                        text.set(String::new());
+                        on_build.call(words);
+                    },
+                    Sign { area: Area::Code }
+                    span { class: "grow", strong { "{care::TO_SWIFT}" } small { class: "muted", "{care::TO_SWIFT_WHY}" } }
+                    Icon { glyph: Glyph::Chevron }
                 }
             }
             div { class: "bar",

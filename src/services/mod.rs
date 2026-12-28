@@ -9,4 +9,5 @@ pub mod profile_cfg;
 pub mod provider_groups;
 pub mod suggestions;
 pub mod summarizer;
+pub mod update;
 pub mod versions;

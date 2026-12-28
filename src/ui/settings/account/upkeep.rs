@@ -7,6 +7,7 @@ use crate::services::news;
 use crate::state::Ctx;
 use crate::storage::repos::settings;
 use crate::ui::components::toggle::Toggle;
+use crate::ui::layout::update::UpdatePopup;
 
 const LOG: &str = "crash.log";
 
@@ -16,8 +17,10 @@ pub fn UpdateLine(ctx: Ctx) -> Element {
     let Some(version) = news::known(&ctx) else {
         return rsx! {};
     };
+    let mut open = use_signal(|| false);
     rsx! {
-        button { class: "item data-row link update-line", onclick: move |_| crate::ui::open_outside(news::PAGE),
+        if open() { UpdatePopup { ctx, version: version.clone(), on_close: move |()| open.set(false) } }
+        button { class: "item data-row link update-line", onclick: move |_| open.set(true),
             span { class: "grow", span { class: "action-text", "Aureo {version} {text::UPDATE_THERE}" } span { class: "muted", "{text::UPDATE_GET}" } }
         }
     }

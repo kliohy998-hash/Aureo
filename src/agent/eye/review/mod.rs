@@ -18,9 +18,9 @@ pub const REVIEW: &str = "Look at the finished work:";
 /// Things looked at in one review.
 const MOST: usize = 4;
 /// What a new page has at least; below it the work is only a start.
-const WORDS: u64 = 260;
-const PARTS: u64 = 6;
-const PICTURES: u64 = 5;
+const WORDS: u64 = 380;
+const PARTS: u64 = 7;
+const PICTURES: u64 = 6;
 
 /// A page that is to be rebuilt.
 #[derive(Debug, Clone)]
@@ -73,6 +73,11 @@ pub async fn look(
         out.seen.amount = out.seen.amount.or(one.amount);
         out.seen.pictures.extend(one.pictures);
         out.seen.faults.extend(one.faults);
+        for l in one.lacks {
+            if !out.seen.lacks.contains(&l) {
+                out.seen.lacks.push(l);
+            }
+        }
         if out.seen.places.is_empty() {
             out.seen.places = one.places;
         }
@@ -131,6 +136,11 @@ const JUDGE: &str = "Go through the pictures from top to bottom, both widths and
 them like a demanding art director and like the person who asked: against the best work of this kind \
 that exists, not against an ordinary draft.
 - First sight: was this made by hand for exactly this subject, or does it look like a template?
+- Worth: would somebody believe that this cost ten thousand dollars? Plain boxes, the system's font, \
+a headline above three equal cards, thin content or one long grey page say no. Then begin its look anew instead of \
+polishing it.
+- Both themes: light and dark are each designed, readable and complete, and one button changes them.
+- Phone: designed for the thumb, not the wide page squeezed.
 - Complete: everything asked for is there, with real, specific and correct content. Nothing thin, \
 repeated, vague or empty; no part that stops where it gets interesting.
 - Composition: a clear order, generous and even spacing, exact edges, parts that differ in shape and \
@@ -169,6 +179,12 @@ pub fn ask(r: &Reviewed, new: bool, nth: Nth, original: Option<&Original>, told:
         out.push_str(&format!(
             "\n\nMeasured: {few}. This is a sketch, not the finished work. Build it out to its full size \
 with real content before anything else."
+        ));
+    }
+    if new && original.is_none() && !r.seen.lacks.is_empty() {
+        out.push_str(&format!(
+            "\n\nMeasured, and missing for work of the best kind:\n- {}\nAdd each of them on every page.",
+            r.seen.lacks.join("\n- ")
         ));
     }
     if let Some(o) = original.filter(|_| new) {

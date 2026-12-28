@@ -146,7 +146,7 @@ async fn a_test_says_what_is_wrong_without_the_key() {
 fn keys_are_kept_one_to_a_line() {
     let ctx = crate::memory::test_ctx();
     let stored = || ctx.platform.secret_get(KEY).unwrap();
-    assert!(!ready());
+    assert!(!has_key());
     assert!(set_key(&ctx, Source::Pixabay, " 123-abc "));
     assert!(set_key(&ctx, Source::Pexels, "PexKey"));
     assert_eq!(stored().unwrap().lines().count(), 2);
@@ -155,8 +155,66 @@ fn keys_are_kept_one_to_a_line() {
     assert_eq!(keys()[0].0, Source::Pexels, "asked first");
     assert!(!set_key(&ctx, Source::Pexels, "two words"));
     assert_eq!(key_of(Source::Pexels).as_deref(), Some("PexKey"));
-    assert!(set_key(&ctx, Source::Pexels, "") && ready());
-    assert!(set_key(&ctx, Source::Pixabay, "") && !ready());
+    assert!(set_key(&ctx, Source::Pexels, "") && has_key());
+    assert!(set_key(&ctx, Source::Pixabay, "") && !has_key());
     assert_eq!(stored(), None);
     assert_eq!(Source::named("pixabay"), Some(Source::Pixabay));
+}
+
+#[tokio::test]
+async fn open_collections_need_no_key_and_name_the_maker() {
+    let (place, asked) = server(|p| {
+        let found = json!({ "results": [{ "id": "ab-1", "title": "Bread oven", "creator": "Ann", "license": "by",
+            "license_version": "4.0", "url": format!("{p}/full"), "thumbnail": format!("{p}/thumb/") }] });
+        vec![
+            // Nothing for all the words, one for the last two.
+            (
+                "q=warm+old+bread+oven".into(),
+                200,
+                br#"{"results": []}"#.to_vec(),
+            ),
+            ("q=bread+oven".into(), 200, found.to_string().into_bytes()),
+            ("/thumb/?full_size=true ".into(), 200, jpeg(70)),
+        ]
+    });
+    let at = [(Source::Openverse, place.as_str(), "")];
+    let photo = find_at(&at, "warm old bread oven", true)
+        .await
+        .ok()
+        .unwrap();
+    assert_eq!(
+        (photo.bytes.len(), photo.by.as_str()),
+        (70, "Ann, CC BY 4.0")
+    );
+    let first = asked.lock().unwrap()[0].clone();
+    assert!(first.contains("license=cc0%2Cpdm%2Cby") && first.contains("aspect_ratio=wide"));
+}
+
+#[test]
+fn commons_gives_only_what_may_be_used() {
+    let page = |index: i64, title: &str, licence: &str, mime: &str, width: i64| {
+        json!({ "index": index, "title": title, "imageinfo": [{ "mime": mime, "width": width,
+            "thumburl": "https://upload.wikimedia.org/a.jpg", "extmetadata": {
+                "LicenseShortName": { "value": licence }, "Artist": { "value": "<a href=\"x\">Bo  Li</a>" } } }] })
+    };
+    let answer = json!({ "query": { "pages": {
+        "1": page(3, "File:Late.jpg", "CC0", "image/jpeg", 2000),
+        "2": page(1, "File:Old_mill.jpg", "CC BY-SA 4.0", "image/jpeg", 2000),
+        "3": page(2, "File:Map.png", "CC0", "image/png", 2000),
+        "4": page(4, "File:Tiny.jpg", "CC0", "image/jpeg", 300),
+        "5": page(5, "File:Logo.jpg", "Fair use", "image/jpeg", 2000),
+    } } });
+    let all = offers(Source::Commons, &answer, true).unwrap();
+    let names: Vec<_> = all
+        .iter()
+        .map(|o| (o.about.as_str(), o.by.as_str()))
+        .collect();
+    assert_eq!(
+        names,
+        [("Old mill", "Bo Li, CC BY-SA 4.0"), ("Late", "Bo Li, CC0")]
+    );
+    assert_eq!(
+        offers(Source::Commons, &json!({"batchcomplete": ""}), true),
+        Some(Vec::new())
+    );
 }
