@@ -55,7 +55,7 @@ pub fn UpdatePopup(ctx: Ctx, version: String, on_close: EventHandler<()>) -> Ele
     };
     let again = get.clone();
     rsx! {
-        Popup { title: "Aureo {version}", wide: true, on_close,
+        Popup { title: "Yuri AI {version}", wide: true, on_close,
             div { class: "form update-form",
                 div { class: "update-notes",
                     match notes {
@@ -141,7 +141,7 @@ pub fn UpdateCard(ctx: Ctx) -> Element {
             div { class: "ask-corner update-corner",
                 div { class: "ask-card", role: "status",
                     div { class: "ask-card-body",
-                        strong { "Aureo {version} {text::UPDATE_THERE}" }
+                        strong { "Yuri AI {version} {text::UPDATE_THERE}" }
                         p { class: "muted ask-card-hint", "{text::UPDATE_CARD}" }
                     }
                     div { class: "approval-actions",

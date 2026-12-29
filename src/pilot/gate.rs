@@ -293,9 +293,9 @@ fn own_question(screen: &Screen, label: &[String]) -> bool {
     let notice = screen.package.contains("systemui")
         && screen.items.iter().any(|i| {
             let t = i.text.to_lowercase();
-            ["aureo", "swift:", "flora:"].iter().any(|n| t.contains(n))
+            ["aureo", "yuri ai", "swift:", "flora:"].iter().any(|n| t.contains(n))
         });
-    (screen.package.starts_with("com.aureo.ai") || notice) && has(label, "allow")
+    (screen.package.starts_with("com.yuri.ai") || notice) && has(label, "allow")
 }
 
 fn press(at: Spot, facts: &Facts) -> Verdict {

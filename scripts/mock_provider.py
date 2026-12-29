@@ -19,7 +19,7 @@ SCENARIOS = [
     "glm-5.4-echo", "glm-5.4-picky", "think-forever", "say-back", "old-habits", "never-ends",
     "small-413", "all-talk",
 ]
-WORDS = "This is a mock reply from the Aureo test provider".split()
+WORDS = "This is a mock reply from the Yuri AI test provider".split()
 HITS = {}
 
 

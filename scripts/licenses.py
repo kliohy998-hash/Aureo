@@ -57,7 +57,7 @@ def main():
         for text in own:
             shared.setdefault(text, []).append(label)
 
-    lines = ["Rust packages in Aureo", "=" * 22, "",
+    lines = ["Rust packages in Yuri AI", "=" * 22, "",
              "Everything else in the app is listed in THIRD_PARTY_NOTICES.md.", ""]
     for package in found:
         licence = package["license"] or "see its licence file"

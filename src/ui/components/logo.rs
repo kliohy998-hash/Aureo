@@ -121,7 +121,7 @@ pub fn TerminalIcon() -> Element {
 /// The icon as it is on the home screen. Its size comes from CSS.
 #[component]
 pub fn Logo(#[props(default)] class: String) -> Element {
-    rsx! { img { class: "app-icon {class}", src: ICON, alt: "Aureo", draggable: "false" } }
+    rsx! { img { class: "app-icon {class}", src: ICON, alt: "Yuri AI", draggable: "false" } }
 }
 
 /// The sign beside what the model does: that of the area which gives its `Area` as context,

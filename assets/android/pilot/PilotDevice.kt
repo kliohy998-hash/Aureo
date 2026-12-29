@@ -69,7 +69,7 @@ object PilotDevice {
     /** Opens the page where the person can allow it, and says so. */
     private fun need(what: String, why: String): Nothing {
         PilotGrant.open(what)
-        throw PilotFail("Aureo may not change $why yet; the page to allow it is open now")
+        throw PilotFail("Yuri AI may not change $why yet; the page to allow it is open now")
     }
 
     private fun start(intent: Intent) {

@@ -8,7 +8,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
-import com.aureo.ai.R
+import com.yuri.ai.R
 
 /** The message box of the app on the home screen. It never changes by itself. */
 class ReachWidget : AppWidgetProvider() {

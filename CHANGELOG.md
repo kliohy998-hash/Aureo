@@ -35,7 +35,7 @@ All changes that people notice are written here. The format follows
 
 ### Fixed
 
-- "Use folder" opens in `Documents/Aureo-Projects`, which is made when it is missing. Until now a person without that folder found
+- "Use folder" opens in `Documents/YuriAI-Projects`, which is made when it is missing. Until now a person without that folder found
   only the one of the earlier name, `NyxAI-Projects`.
 
 ### Added

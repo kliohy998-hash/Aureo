@@ -63,7 +63,7 @@ object PilotAsks {
         val tap = c.packageManager.getLaunchIntentForPackage(c.packageName) ?: Intent()
         tap.putExtra("go", ask.getString("go"))
         val b = PilotNotice.builder(c, "aureo_asks", "Questions to allow something", NotificationManager.IMPORTANCE_HIGH)
-            .setSmallIcon(com.aureo.ai.R.drawable.ic_stat_aureo).setContentTitle(title)
+            .setSmallIcon(com.yuri.ai.R.drawable.ic_stat_aureo).setContentTitle(title)
             .setStyle(Notification.BigTextStyle().bigText(text.ifEmpty { title }))
             .setContentText(text)
             .setContentIntent(PendingIntent.getActivity(c, 2_000_000 + number(ask), tap, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))

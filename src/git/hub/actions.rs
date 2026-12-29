@@ -139,7 +139,7 @@ pub async fn why(token: &str, repo: &str, run: u64) -> Result<String, String> {
 async fn bytes(token: &str, path: &str) -> Result<Vec<u8>, String> {
     let http = reqwest::Client::builder()
         .timeout(Duration::from_secs(900))
-        .user_agent("Aureo")
+        .user_agent("Yuri AI")
         .build()
         .map_err(|e| e.to_string())?;
     let ask = http.get(format!("{API}{path}")).bearer_auth(token);
@@ -268,7 +268,7 @@ pub fn flow(kit: Kit) -> String {
         Kit::Gradle => "      - uses: gradle/actions/setup-gradle@v4\n      - run: if [ -f gradlew ]; then chmod +x gradlew && ./gradlew assembleRelease; else gradle assembleRelease; fi\n".to_string(),
     };
     format!(
-        "# Builds the Android app on GitHub. Made by Aureo; it can be changed like any other file.\n\
+        "# Builds the Android app on GitHub. Made by Yuri AI; it can be changed like any other file.\n\
 name: Android app\non:\n  workflow_dispatch:\n  push:\n    paths: ['{FLOW}']\npermissions:\n  contents: read\n\
 jobs:\n  apk:\n    runs-on: ubuntu-latest\n    timeout-minutes: 45\n    steps:\n      - uses: actions/checkout@v4\n\
       - uses: actions/setup-java@v4\n        with: {{ distribution: temurin, java-version: 17 }}\n{steps}\

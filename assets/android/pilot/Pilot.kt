@@ -40,7 +40,7 @@ object Pilot {
 
     @Volatile
     private var context: Context? = null
-    val app: Context get() = context ?: throw PilotFail("Aureo is not ready yet")
+    val app: Context get() = context ?: throw PilotFail("Yuri AI is not ready yet")
 
     private val events = LinkedBlockingDeque<Event>()
     private val listening = AtomicInteger()
@@ -58,7 +58,7 @@ object Pilot {
 
     /** The app's own screen, as long as it is there. */
     private var screen = java.lang.ref.WeakReference<Activity>(null)
-    fun front(): Activity = screen.get() ?: throw PilotFail("Aureo is not on the screen")
+    fun front(): Activity = screen.get() ?: throw PilotFail("Yuri AI is not on the screen")
 
     fun init(c: Context) {
         if (c is WryActivity) screen = java.lang.ref.WeakReference(c)
@@ -320,7 +320,7 @@ object Pilot {
             PilotEars.listen(called = called)
         } else {
             push("denied", "what", "mic")
-            onMain { PilotPill.show("failed", app.getString(com.aureo.ai.R.string.pilot_no_mic)) }
+            onMain { PilotPill.show("failed", app.getString(com.yuri.ai.R.string.pilot_no_mic)) }
         }
         if (alone) {
             // Opening the app may restart the whole process; the note outlives that.
@@ -365,8 +365,8 @@ object Pilot {
         onMain {
             app.getSystemService(android.app.StatusBarManager::class.java).requestAddTileService(
                 android.content.ComponentName(app, PilotTile::class.java),
-                app.getString(com.aureo.ai.R.string.app_name),
-                android.graphics.drawable.Icon.createWithResource(app, com.aureo.ai.R.drawable.ic_stat_pilot),
+                app.getString(com.yuri.ai.R.string.app_name),
+                android.graphics.drawable.Icon.createWithResource(app, com.yuri.ai.R.drawable.ic_stat_pilot),
                 app.mainExecutor
             ) {}
         }

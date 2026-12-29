@@ -54,7 +54,7 @@ fn folder(ctx: &Ctx) -> Option<PathBuf> {
 }
 
 fn file_of(dir: &Path, version: &str) -> PathBuf {
-    dir.join(format!("Aureo-{version}.apk"))
+    dir.join(format!("Yuri AI-{version}.apk"))
 }
 
 /// Takes away what is left of versions that are installed by now or were overtaken.
@@ -92,7 +92,7 @@ async fn load(release: &Release, dir: &Path, tell: impl Fn(u64, u64)) -> Result<
     let have = if have < release.size { have } else { 0 };
     let net = |_| text::UPDATE_BROKE.to_string();
     let http = reqwest::Client::builder()
-        .user_agent("Aureo")
+        .user_agent("Yuri AI")
         .connect_timeout(Duration::from_secs(20))
         .read_timeout(Duration::from_secs(40))
         .build()
@@ -261,7 +261,7 @@ mod tests {
         };
         std::fs::create_dir_all(&dir).expect("dir");
         // Broken off after ten bytes.
-        std::fs::write(dir.join("Aureo-9.9.9.part"), &BODY[..10]).expect("part");
+        std::fs::write(dir.join("Yuri AI-9.9.9.part"), &BODY[..10]).expect("part");
         let seen = Mutex::new(0);
         let good = release(hex(BODY));
         let tell = |have, _| *seen.lock().expect("seen") = have;
@@ -276,7 +276,7 @@ mod tests {
         std::fs::remove_file(&file).expect("away");
         let bad = load(&release(hex(b"other")), &dir, |_, _| {}).await;
         assert_eq!(bad, Err(text::UPDATE_DAMAGED.to_string()));
-        assert!(!file.exists() && !dir.join("Aureo-9.9.9.part").exists());
+        assert!(!file.exists() && !dir.join("Yuri AI-9.9.9.part").exists());
         std::fs::remove_dir_all(dir).ok();
     }
 }

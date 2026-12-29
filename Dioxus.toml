@@ -1,6 +1,6 @@
 [application]
-name = "Aureo"
+name = "Yuri AI"
 
 [bundle]
-identifier = "com.aureo.ai"
-publisher = "Aureo"
+identifier = "com.yuri.ai"
+publisher = "Yuri AI"

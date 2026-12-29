@@ -125,7 +125,7 @@ pub fn remove() {
 }
 
 /// Where a copy of the system is kept, beside the app's other backups. It outlives the app.
-const COPIES: &str = "/storage/emulated/0/Documents/Aureo-Backups";
+const COPIES: &str = "/storage/emulated/0/Documents/YuriAI-Backups";
 const COPY: &str = "aureo-terminal.tar.gz";
 
 /// The copy that is there, and its size.

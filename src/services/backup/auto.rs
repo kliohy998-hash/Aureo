@@ -11,7 +11,7 @@ const KEY_EVERY: &str = "backup.auto.days";
 const KEY_LAST: &str = "backup.auto.last";
 /// The password lies with the api keys, in the phone's own key store.
 const SECRET: &str = "backup_password";
-const FOLDER: &str = "Documents/Aureo-Backups";
+const FOLDER: &str = "Documents/YuriAI-Backups";
 /// Files kept; older ones are deleted.
 const KEPT: usize = 5;
 const DAY: i64 = 86_400;

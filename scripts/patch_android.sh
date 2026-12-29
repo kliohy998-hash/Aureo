@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Patches the dx-generated Android project: app label "Aureo" and the logo launcher icon.
+# Patches the dx-generated Android project: app label "Yuri AI" and the logo launcher icon.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONUTF8=1
 python -c "" >/dev/null 2>&1 || python() { python3 "$@"; }
 APP="$1"   # .../android/app
 RES="$APP/app/src/main/res"
-sed -i 's#<string name="app_name">[^<]*</string>#<string name="app_name">Aureo</string>#' "$RES/values/strings.xml"
+sed -i 's#<string name="app_name">[^<]*</string>#<string name="app_name">Yuri AI</string>#' "$RES/values/strings.xml"
 python scripts/make_icons.py "$RES"
 # Themed window background so there is no white/default flash before the UI paints.
 mkdir -p "$RES/values-night"
@@ -110,7 +110,7 @@ add = """
         val nm = getSystemService(android.app.NotificationManager::class.java)
         val open = android.content.Intent(this, javaClass).putExtra("go", go).addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP or android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
         val pi = android.app.PendingIntent.getActivity(this, 100 + (go.hashCode() and 0xffffff), open, android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
-        val n = PilotNotice.builder(this, "replies", "Replies", 3).setSmallIcon(com.aureo.ai.R.drawable.ic_stat_aureo).setContentTitle(title).setContentText(text).setStyle(android.app.Notification.BigTextStyle().bigText(text)).setContentIntent(pi).setAutoCancel(true).apply { PilotNotice.reply(this@WryActivity, go)?.let { addAction(it) } }.build()
+        val n = PilotNotice.builder(this, "replies", "Replies", 3).setSmallIcon(com.yuri.ai.R.drawable.ic_stat_aureo).setContentTitle(title).setContentText(text).setStyle(android.app.Notification.BigTextStyle().bigText(text)).setContentIntent(pi).setAutoCancel(true).apply { PilotNotice.reply(this@WryActivity, go)?.let { addAction(it) } }.build()
         // One notice for each page: a second finished chat does not replace the first.
         nm.notify(go, 1, n)
     }
@@ -312,7 +312,7 @@ class ReplyService : android.app.Service() {
             it.putExtra("go", intent?.getStringExtra("go") ?: "")
             android.app.PendingIntent.getActivity(this, 2, it, android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
         }
-        val n = PilotNotice.builder(this, "running", "Running", 2).setSmallIcon(com.aureo.ai.R.drawable.ic_stat_aureo).setContentTitle(title).setOngoing(true).setContentIntent(open).addAction(PilotNotice.stop(this, intent?.getStringExtra("go") ?: "")).build()
+        val n = PilotNotice.builder(this, "running", "Running", 2).setSmallIcon(com.yuri.ai.R.drawable.ic_stat_aureo).setContentTitle(title).setOngoing(true).setContentIntent(open).addAction(PilotNotice.stop(this, intent?.getStringExtra("go") ?: "")).build()
         if (android.os.Build.VERSION.SDK_INT >= 29) {
             startForeground(2, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } else {
@@ -922,9 +922,9 @@ if 'fun pilot(' not in s:
     write(wa, s.replace(hook, hook + "\n" + add, 1))
 
 words = {
-    'pilot_name': 'Aureo Flora',
-    'pilot_about': 'Lets Aureo do what you ask by voice: read the screen, tap, type and scroll in other apps, and show a floating button. It acts only when you ask. While a task runs, what is on the screen is sent to the AI model you chose in Aureo.',
-    'pilot_bubble': 'Talk to Aureo',
+    'pilot_name': 'Yuri AI Flora',
+    'pilot_about': 'Lets Yuri AI do what you ask by voice: read the screen, tap, type and scroll in other apps, and show a floating button. It acts only when you ask. While a task runs, what is on the screen is sent to the AI model you chose in Yuri AI.',
+    'pilot_bubble': 'Talk to Yuri AI',
     'pilot_listening': 'Listening\u2026',
     'pilot_thinking': 'Thinking\u2026',
     'pilot_acting': 'Working\u2026',
@@ -938,7 +938,7 @@ words = {
     'pilot_allow': 'Allow',
     'pilot_open': 'Open',
     'pilot_not_now': 'Not now',
-    'pilot_no_mic': 'Allow the microphone for Aureo first',
+    'pilot_no_mic': 'Allow the microphone for Yuri AI first',
     'pilot_no_speech': 'This phone has no speech recognition',
     'pilot_nothing': 'I did not hear anything',
 }

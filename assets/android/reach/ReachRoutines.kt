@@ -8,7 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.view.View
 import android.widget.RemoteViews
-import com.aureo.ai.R
+import com.yuri.ai.R
 import org.json.JSONArray
 
 /** The person's routines on the home screen; a tap runs one. */

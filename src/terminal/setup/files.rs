@@ -26,7 +26,7 @@ command_not_found_handle() {
 "#;
 /// Shown when a terminal opens.
 const HELLO: &str =
-    "\u{1b}[1mAureo Terminal\u{1b}[0m  \u{1b}[2mType aureo to add languages and tools\u{1b}[0m\n";
+    "\u{1b}[1mYuri AI Terminal\u{1b}[0m  \u{1b}[2mType aureo to add languages and tools\u{1b}[0m\n";
 /// Sign-ins are kept until they are removed, and folders in shared storage count as one's own.
 const GIT: &str =
     "[credential]\n\thelper = store\n[safe]\n\tdirectory = *\n[init]\n\tdefaultBranch = main\n";
@@ -229,7 +229,7 @@ pub fn extras(root: &Path) -> std::io::Result<()> {
         let lines: Vec<&str> = text
             .lines()
             .map(|l| match l.starts_with("PRETTY_NAME=") {
-                true => "PRETTY_NAME=\"Aureo Terminal\"",
+                true => "PRETTY_NAME=\"Yuri AI Terminal\"",
                 false => l,
             })
             .collect();

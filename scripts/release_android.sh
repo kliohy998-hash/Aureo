@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the signed release into release/: Aureo-VERSION.apk, Aureo-VERSION.aab, THIRD_PARTY_LICENSES.txt
+# Builds the signed release into release/: YuriAI-VERSION.apk, YuriAI-VERSION.aab, THIRD_PARTY_LICENSES.txt
 # and SHA256SUMS.txt.
 #   AUREO_KEYSTORE, AUREO_KEYSTORE_PASSWORD, AUREO_KEY_ALIAS  the signing key, which is never part of
 #       the repository. Without one a test key is made: such an app cannot update an official one.
@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 . scripts/env.sh
 VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 TARGET=${CARGO_TARGET_DIR:-target}
-BASE="$TARGET/dx/aureo/release/android/app"
+BASE="$TARGET/dx/aureo/release/android/app"  # pre-build guess; recomputed after dx below
 OUT=release
 # Fat LTO makes the NDK linker mangle backslash paths on Windows.
 export CARGO_PROFILE_RELEASE_LTO=${AUREO_LTO:-thin}
@@ -22,6 +22,8 @@ if [ -z "${SKIP_BUILD:-}" ]; then
     rm -rf "$BASE/app/src/main/assets" "$BASE/app/src/main/jniLibs" "$BASE/app/build/outputs"
     # dx may fail in its own packing, which is done again below, but not in compiling.
     run_dx bundle --android --release --target aarch64-linux-android --no-default-features --features mobile || true
+    FOUND=$(find "$TARGET/dx" -type d -path "*release/android/app" | head -1)
+    [ -n "$FOUND" ] && BASE="$FOUND"
     [ -n "$(find "$BASE/app/src/main/jniLibs" -name libmain.so 2>/dev/null)" ] || { echo "error: the app was not compiled" >&2; exit 1; }
     bash scripts/patch_android.sh "$BASE"
     gradle "$BASE" --no-daemon -q assembleRelease bundleRelease \
@@ -32,11 +34,11 @@ if [ -z "${AUREO_KEYSTORE:-}" ]; then
     echo "note: no signing key is set (AUREO_KEYSTORE), so a test key is used"
     AUREO_KEYSTORE="$TARGET/aureo-test.jks" AUREO_KEYSTORE_PASSWORD=aureo-test AUREO_KEY_ALIAS=aureo
     [ -f "$AUREO_KEYSTORE" ] || keytool -genkeypair -keystore "$(own_path "$AUREO_KEYSTORE")" -storepass "$AUREO_KEYSTORE_PASSWORD" \
-        -alias "$AUREO_KEY_ALIAS" -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Aureo test build" 2>/dev/null
+        -alias "$AUREO_KEY_ALIAS" -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Yuri AI test build" 2>/dev/null
 fi
 export AUREO_KEYSTORE_PASSWORD
 KEYS=$(own_path "$AUREO_KEYSTORE")
-APK="$OUT/Aureo-$VERSION.apk" AAB="$OUT/Aureo-$VERSION.aab"
+APK="$OUT/YuriAI-$VERSION.apk" AAB="$OUT/YuriAI-$VERSION.aab"
 mkdir -p "$OUT"
 rm -f "$APK" "$AAB"
 sdk_tool zipalign -f -p 4 "$BASE/app/build/outputs/apk/release/app-release-unsigned.apk" "$OUT/aligned.apk"

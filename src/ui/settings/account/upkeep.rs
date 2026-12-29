@@ -21,7 +21,7 @@ pub fn UpdateLine(ctx: Ctx) -> Element {
     rsx! {
         if open() { UpdatePopup { ctx, version: version.clone(), on_close: move |()| open.set(false) } }
         button { class: "item data-row link update-line", onclick: move |_| open.set(true),
-            span { class: "grow", span { class: "action-text", "Aureo {version} {text::UPDATE_THERE}" } span { class: "muted", "{text::UPDATE_GET}" } }
+            span { class: "grow", span { class: "action-text", "Yuri AI {version} {text::UPDATE_THERE}" } span { class: "muted", "{text::UPDATE_GET}" } }
         }
     }
 }

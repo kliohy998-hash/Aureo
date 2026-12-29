@@ -347,8 +347,8 @@ fn vaults_and_self_protection() {
         "Erase all data"
     )));
     // Nor does she say yes for the person, in the app or on its notification.
-    assert!(refused(&tap("com.aureo.ai", "button", "Allow")));
-    assert!(refused(&tap("com.aureo.ai", "button", "Always allow")));
+    assert!(refused(&tap("com.yuri.ai", "button", "Allow")));
+    assert!(refused(&tap("com.yuri.ai", "button", "Always allow")));
     let shade = |title: &str| {
         let items = vec![item(1, "text", title), item(2, "button", "Allow")];
         let s = screen("com.android.systemui", "System UI", items);

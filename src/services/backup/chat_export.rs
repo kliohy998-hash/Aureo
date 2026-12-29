@@ -7,7 +7,7 @@ use crate::domain::{Chat, Message, MessageKind};
 use crate::markdown::rich::said::readable;
 
 const YOU: &str = "You";
-const ASSISTANT: &str = "Aureo";
+const ASSISTANT: &str = "Yuri AI";
 const JSON_FORMAT: &str = "aureo-chat";
 const JSON_VERSION: u32 = 1;
 const MAX_NAME_CHARS: usize = 40;
@@ -147,7 +147,7 @@ mod tests {
             msg(MessageKind::Assistant, "a"),
         ];
         let md = render(&chat("T"), &msgs, ChatFormat::Markdown);
-        assert_eq!(md, "# T\n\n**You:**\n\nq\n\n**Aureo:**\n\na\n\n");
+        assert_eq!(md, "# T\n\n**You:**\n\nq\n\n**Yuri AI:**\n\na\n\n");
     }
 
     #[test]

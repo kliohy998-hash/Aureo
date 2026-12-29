@@ -1,7 +1,7 @@
 //! Texts about looking after the app: backups, space, updates and faults.
 
 pub const AUTO: &str = "Automatic backup";
-pub const AUTO_HINT: &str = "The newest 5 are kept in Documents/Aureo-Backups";
+pub const AUTO_HINT: &str = "The newest 5 are kept in Documents/YuriAI-Backups";
 pub const AUTO_OFF: &str = "Off";
 pub const AUTO_DAILY: &str = "Every day";
 pub const AUTO_WEEKLY: &str = "Every week";
@@ -17,7 +17,7 @@ pub const LOCK_SET: &str = "Set password";
 pub const LOCK_CHANGE: &str = "Change";
 pub const LOCK_REMOVE: &str = "Remove";
 pub const LOCK_WARN: &str =
-    "Write it down: without it nobody can open the backup, not even Aureo. At least 8 characters.";
+    "Write it down: without it nobody can open the backup, not even Yuri AI. At least 8 characters.";
 pub const LOCK_SHORT: &str = "Use at least 8 characters.";
 pub const LOCK_KEPT: &str = "From now on backups are locked with it.";
 pub const LOCK_GONE: &str = "New backups are no longer locked.";
@@ -46,7 +46,7 @@ pub const UPDATE_OF: &str = "of";
 pub const UPDATE_STOP: &str = "Stop";
 pub const UPDATE_HIDE: &str = "Hide";
 pub const UPDATE_READY: &str = "The update is ready";
-pub const UPDATE_TAP: &str = "Open Aureo, then Settings, About, to install it";
+pub const UPDATE_TAP: &str = "Open Yuri AI, then Settings, About, to install it";
 pub const UPDATE_CHECKED: &str =
     "The update is here and was checked. Android asks once more before it installs it.";
 pub const UPDATE_INSTALL: &str = "Install";
@@ -110,7 +110,7 @@ pub const UPDATE_ALL_HINT: &str =
 pub const UPDATE: &str = "Update all";
 pub const UPDATING: &str = "Updating in the terminal";
 pub const LINUX_COPY: &str = "Copy of the Linux system";
-pub const LINUX_COPY_HINT: &str = "Everything you added, in Documents/Aureo-Backups. It may take some minutes and much space, and holds sign-ins of the terminal.";
+pub const LINUX_COPY_HINT: &str = "Everything you added, in Documents/YuriAI-Backups. It may take some minutes and much space, and holds sign-ins of the terminal.";
 pub const LINUX_THERE: &str = "There is one of";
 pub const BACK_UP: &str = "Back up";
 pub const LINUX_BACK: &str = "Restore the copy";
@@ -189,17 +189,17 @@ pub const ADD_TEMPLATE: &str = "Add a template";
 pub const NO_TEMPLATE: &str = "This file cannot be used as a template.";
 
 pub const FILES_TITLE: &str = "Allow access to your files";
-pub const FILES_WHY: &str = "Swift saves your projects in Documents/Aureo-Projects. Android lets it write there only with \u{201c}All files access\u{201d}. Without it, new projects stay inside Aureo.";
+pub const FILES_WHY: &str = "Swift saves your projects in Documents/YuriAI-Projects. Android lets it write there only with \u{201c}All files access\u{201d}. Without it, new projects stay inside Yuri AI.";
 pub const FILES_STUCK: &str = "This project lies in your phone\u{2019}s storage. Android refuses every file that Swift writes there until you turn on \u{201c}All files access\u{201d}.";
-pub const FILES_HOW: &str = "Tap Allow, turn the switch on for Aureo, and come back.";
+pub const FILES_HOW: &str = "Tap Allow, turn the switch on for Yuri AI, and come back.";
 pub const FILES_ALLOW: &str = "Allow";
 pub const FILES_LATER: &str = "Not now";
 pub const FILES_GIVEN: &str = "Swift can save files now";
 /// Told to the model.
-pub const NO_FILES_ACCESS: &str = "Android does not let Aureo write in this folder. No other command or path gets around it, so stop here and tell the person to turn on \u{201c}All files access\u{201d} for Aureo in Android\u{2019}s settings, then to continue.";
+pub const NO_FILES_ACCESS: &str = "Android does not let Yuri AI write in this folder. No other command or path gets around it, so stop here and tell the person to turn on \u{201c}All files access\u{201d} for Yuri AI in Android\u{2019}s settings, then to continue.";
 
 /// Who asks, on a card and on a notification.
-pub const ASKS_AUREO: &str = "Aureo";
+pub const ASKS_AUREO: &str = "Yuri AI";
 pub const ASKS_SWIFT: &str = "Swift";
 pub const ASKS_FLORA: &str = "Flora";
 pub const ASK_CANCEL: &str = "Cancel";
@@ -221,9 +221,9 @@ pub const OB_PERM_BODY: &str =
 
 /// Projects from when the app was called NyxAI.
 pub const OLD_TITLE: &str = "Projects in the old folder";
-pub const OLD_WHY: &str = "still in Documents/NyxAI-Projects. Move them to Aureo-Projects, and they open from there. Nothing is written over.";
-pub const OLD_MOVE: &str = "Move to Aureo-Projects";
-pub const OLD_MOVED: &str = "moved to Aureo-Projects.";
+pub const OLD_WHY: &str = "still in Documents/NyxAI-Projects. Move them to YuriAI-Projects, and they open from there. Nothing is written over.";
+pub const OLD_MOVE: &str = "Move to YuriAI-Projects";
+pub const OLD_MOVED: &str = "moved to YuriAI-Projects.";
 pub const OLD_LEFT: &str = "left, because they are in use or could not be moved.";
 
 /// Over the message box of a chat, when a whole app or site is asked for.

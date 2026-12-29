@@ -25,10 +25,10 @@ pub const NO_FILES: &str = "Your phone's files are not shared with the terminal.
 pub const ALLOW: &str = "Allow";
 pub const FILES_ON: &str = "New sessions can use /sdcard";
 pub const OPEN: &str = "Open";
-pub const SETUP_TITLE: &str = "Aureo Terminal";
-pub const SETUP_TEXT: &str = "A complete command line inside Aureo. It is optional and set up once; you choose what is added to it.";
+pub const SETUP_TITLE: &str = "Yuri AI Terminal";
+pub const SETUP_TEXT: &str = "A complete command line inside Yuri AI. It is optional and set up once; you choose what is added to it.";
 pub const POINT_SHELL: &str = "Install and use anything from apt, pip and npm, like on a computer";
-pub const POINT_RUN: &str = "In Swift, Aureo builds, tests and serves your apps with it";
+pub const POINT_RUN: &str = "In Swift, Yuri AI builds, tests and serves your apps with it";
 pub const POINT_SAFE: &str = "Everything stays inside the app and goes when you clear its data";
 pub const SET_UP: &str = "Set up";
 pub const TRY_AGAIN: &str = "Try again";
@@ -64,7 +64,7 @@ pub const SEE_ALL: &str = "See all";
 pub const WAITING: &str = "Waiting";
 pub const SETTING_UP: &str = "Setting up the terminal first";
 pub const TERMINAL_HINT: &str =
-    "Languages and tools are added to Aureo's own terminal. It is set up by itself the first time.";
+    "Languages and tools are added to Yuri AI's own terminal. It is set up by itself the first time.";
 pub const NOTHING_ADDED: &str =
     "Nothing added yet. Everything here is optional; add what you need, when you need it.";
 pub const ADD: &str = "Add";

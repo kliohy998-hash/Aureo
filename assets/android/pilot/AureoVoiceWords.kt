@@ -133,7 +133,7 @@ object AureoVoiceWords {
         s = AureoVoiceNumbers.say(s)
         for ((sign, word) in signs) if (sign in s) s = s.replace(sign, word)
         s = s.replace(Regex(" ?= ?"), " equals ").replace(Regex(" \\+ "), " plus ").replace("%", " percent ").replace("@", " at ")
-        s = brand.replace(s, "Aureo")
+        s = brand.replace(s, "Yuri AI")
         s = s.let { t -> initials.replace(t) { it.value.replace(".", " ") + stop(t, it) } }
         s = dotted.replace(s, " dot ")
         s = either.replace(s.replace("and/or", "and or"), "$1 or $2").replace(Regex("(?<=\\w)/(?=\\w)"), " slash ")

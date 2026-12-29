@@ -16,7 +16,7 @@ pub fn markdown(db: &Db, owner: &str) -> Result<String, StorageError> {
         for m in words::readable(messages::list(db, owner, &chat.id)?, &ticked) {
             let who = match m.kind {
                 MessageKind::User => "You",
-                MessageKind::Assistant => "Aureo",
+                MessageKind::Assistant => "Yuri AI",
                 MessageKind::Notice => continue,
             };
             let mut said = ask::plain(&m.content);

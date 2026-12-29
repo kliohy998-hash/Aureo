@@ -150,7 +150,7 @@ object PilotRoutines {
             Notification.Builder(c)
         }
         val open = Intent(c, PilotAssist::class.java).setData(uri(id)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        builder.setSmallIcon(com.aureo.ai.R.drawable.ic_stat_pilot)
+        builder.setSmallIcon(com.yuri.ai.R.drawable.ic_stat_pilot)
             .setContentTitle(routine.getString("name"))
             // Only a service that is always on sees the phone being unlocked.
             .setContentText(if (Pilot.locked() && PilotService.instance != null) "Starts when you unlock the phone" else "Tap to run")

@@ -234,7 +234,7 @@ pub fn read(file: &Path) -> Result<Read, &'static str> {
             pictures: Vec::new(),
         });
     }
-    let words = plain(file).ok_or("Aureo cannot read this kind of file.")?;
+    let words = plain(file).ok_or("Yuri AI cannot read this kind of file.")?;
     Ok(Read {
         words: shorten(words),
         pictures: Vec::new(),

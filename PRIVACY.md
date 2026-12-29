@@ -6,13 +6,13 @@ phone.
 ## What stays on your phone
 
 Chats, memory, settings and usage figures are in the app's private storage. Projects of Swift are in
-`Documents/Aureo-Projects`, where you can reach them with other apps. API keys are encrypted with a key
+`Documents/YuriAI-Projects`, where you can reach them with other apps. API keys are encrypted with a key
 in the Android Keystore. The app shows a device id at the start; only a salted hash of it is kept, to tie the data to
 the phone.
 
 Deleting the app or clearing its data deletes all of this for good, except the projects in Documents. Settings > Data controls writes a backup to a file you
 choose. It never contains API keys, and is encrypted when you set a backup password.
-Automatic backups, which are off until you choose a day or a week, go to `Documents/Aureo-Backups`. A copy of the Linux system goes
+Automatic backups, which are off until you choose a day or a week, go to `Documents/YuriAI-Backups`. A copy of the Linux system goes
 there too when you ask for one. It is not encrypted and holds the sign-ins of the terminal, so do not pass it on. Aureo is left out
 of Google's automatic phone backup.
 

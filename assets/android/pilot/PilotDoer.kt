@@ -361,7 +361,7 @@ object PilotDoer {
     private fun copy(text: String) {
         Pilot.onMain {
             val clipboard = (PilotService.instance ?: Pilot.app).getSystemService(ClipboardManager::class.java)
-            clipboard.setPrimaryClip(ClipData.newPlainText("Aureo", text))
+            clipboard.setPrimaryClip(ClipData.newPlainText("Yuri AI", text))
         } ?: throw PilotFail("the text could not be copied")
     }
 }

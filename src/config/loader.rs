@@ -130,7 +130,7 @@ mod tests {
     #[test]
     fn embedded_config_parses() {
         let cfg = AppConfig::load().expect("embedded config must parse");
-        assert_eq!(cfg.app.name, "Aureo");
+        assert_eq!(cfg.app.name, "Yuri AI");
         assert!(cfg.limits.compact_threshold_pct <= 100);
     }
 }

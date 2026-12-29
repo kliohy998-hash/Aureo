@@ -114,7 +114,7 @@ pub const NO_GH: &str =
 pub const GH_NOT_ADDED: &str = "GitHub's own tool could not be added. Check your internet connection and try again, or use a token.";
 pub const HUB_LINK: &str = "Create a token on GitHub";
 pub const HUB_LINK_URL: &str =
-    "https://github.com/settings/tokens/new?scopes=repo,workflow,read:org&description=Aureo";
+    "https://github.com/settings/tokens/new?scopes=repo,workflow,read:org&description=Yuri%20AI";
 pub const TOKEN: &str = "Personal access token";
 pub const CONNECT: &str = "Connect";
 pub const CONNECTED_AS: &str = "Connected as";

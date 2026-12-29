@@ -44,7 +44,7 @@ pub fn page(chat: &Chat, messages: &[Message]) -> String {
         let said = ask::plain(&crate::online::content::plain(&m.content));
         let (who, class, said) = match m.kind {
             MessageKind::User => ("You", "you", said),
-            MessageKind::Assistant => ("Aureo", "it", readable(&said)),
+            MessageKind::Assistant => ("Yuri AI", "it", readable(&said)),
             MessageKind::Notice => continue,
         };
         out.push_str(&format!(

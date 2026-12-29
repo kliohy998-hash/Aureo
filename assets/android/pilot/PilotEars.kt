@@ -8,7 +8,7 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.view.KeyEvent
-import com.aureo.ai.R
+import com.yuri.ai.R
 
 /** Listening for one sentence. Each round ends in one `heard`, `silence` or `denied` event. */
 object PilotEars {

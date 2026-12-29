@@ -13,7 +13,7 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
-import com.aureo.ai.R
+import com.yuri.ai.R
 
 /** The bar that says what the pilot is doing. Main thread only. */
 object PilotPill {

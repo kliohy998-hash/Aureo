@@ -4,9 +4,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 . scripts/env.sh
 TARGET=${CARGO_TARGET_DIR:-target}
-BASE="$TARGET/dx/aureo/debug/android/app"
+BASE="$TARGET/dx/aureo/debug/android/app"  # pre-build guess; recomputed after dx below
 rm -f "$BASE/app/src/main/res/drawable-v24/ic_launcher_foreground.png"
 run_dx build --android --target aarch64-linux-android --no-default-features --features mobile
+FOUND=$(find "$TARGET/dx" -type d -path "*debug/android/app" | head -1)
+[ -n "$FOUND" ] && BASE="$FOUND"
 bash scripts/patch_android.sh "$BASE"
 gradle "$BASE" --no-daemon -q assembleDebug
 APK="$BASE/app/build/outputs/apk/debug/app-debug.apk"

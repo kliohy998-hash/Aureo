@@ -10,8 +10,8 @@ use tokio::sync::watch;
 use crate::state::{now_secs, Ctx};
 use crate::storage::repos::settings;
 
-const LATEST: &str = "https://api.github.com/repos/mukeshjena/Aureo/releases/latest";
-pub const PAGE: &str = "https://github.com/mukeshjena/Aureo/releases/latest";
+const LATEST: &str = "https://api.github.com/repos/kliohy998-hash/Aureo/releases/latest";
+pub const PAGE: &str = "https://github.com/kliohy998-hash/Aureo/releases/latest";
 /// Settings: whether to ask, when it was asked, and what the answer was.
 pub const KEY_ON: &str = "updates.on";
 const KEY_ASKED: &str = "updates.asked";
@@ -110,7 +110,7 @@ pub fn known(ctx: &Ctx) -> Option<String> {
 
 async fn ask() -> Option<(String, Option<Release>)> {
     let client = reqwest::Client::builder()
-        .user_agent("Aureo")
+        .user_agent("Yuri AI")
         .timeout(std::time::Duration::from_secs(20))
         .build()
         .ok()?;

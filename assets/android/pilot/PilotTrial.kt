@@ -23,7 +23,7 @@ object PilotTrial {
         val info = pm.getPackageArchiveInfo(file.path, 0) ?: throw PilotFail("this file is no app Android can read")
         val pkg = info.packageName
         // An app of the same name from elsewhere, above all this one, is not to be replaced unseen.
-        if (pkg == Pilot.app.packageName) throw PilotFail("this app has the package name of Aureo itself; give it one of its own")
+        if (pkg == Pilot.app.packageName) throw PilotFail("this app has the package name of Yuri AI itself; give it one of its own")
         val before = version(pkg)
         val said = AureoFiles.run(Pilot.front(), "open", file.path, "application/vnd.android.package-archive")
         if (said.startsWith("-")) throw PilotFail(said.drop(1))

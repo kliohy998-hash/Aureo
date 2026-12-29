@@ -11,7 +11,7 @@ Settings > Permissions shows the state of all of them.
 | Foreground service, wake lock | Replies, tasks and reading aloud go on when you leave the app | Granted by Android |
 | Microphone | Dictation and voice conversations; "Hey Flora", if you switch it on. A notification stays while it listens | At the first use |
 | Location, also in the background | Routines that start when you arrive or leave, or in a Wi-Fi network | When you make such a routine |
-| All files | Swift saves projects in `Documents/Aureo-Projects` and opens projects in any folder. Without it, new projects stay inside Aureo | When you open Swift |
+| All files | Swift saves projects in `Documents/YuriAI-Projects` and opens projects in any folder. Without it, new projects stay inside Aureo | When you open Swift |
 | Contacts, phone | "Call Mum" | At the first such request to Flora |
 | Change system settings, do not disturb | Brightness, rotation, ringer | At the first such request |
 | Install apps | Opening an APK that Swift has built | At the first such file; Android itself asks again before each app |
@@ -31,7 +31,7 @@ Many of these apps refuse to open while any accessibility service is on. You can
 settings, or let Aureo turn it on only while a task needs it. Android allows that after one command from a computer:
 
 ```sh
-adb shell pm grant com.aureo.ai android.permission.WRITE_SECURE_SETTINGS
+adb shell pm grant com.yuri.ai android.permission.WRITE_SECURE_SETTINGS
 ```
 
 This stays through updates. The floating button of Flora is drawn by the service and keeps it on.

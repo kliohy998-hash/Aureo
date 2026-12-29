@@ -43,7 +43,7 @@ object PilotNotice {
         val open = c.packageManager.getLaunchIntentForPackage(c.packageName)?.putExtra("go", "pilot") ?: return
         val tap = PendingIntent.getActivity(c, 78, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = builder(c, "aureo_called", "Flora was called", NotificationManager.IMPORTANCE_HIGH)
-            .setSmallIcon(com.aureo.ai.R.drawable.ic_stat_pilot).setContentTitle("Flora heard you")
+            .setSmallIcon(com.yuri.ai.R.drawable.ic_stat_pilot).setContentTitle("Flora heard you")
             .setContentText("She needs the accessibility service to help. Tap to turn it on.")
             .setContentIntent(tap).setAutoCancel(true).build()
         c.getSystemService(NotificationManager::class.java).notify("called", 1, n)

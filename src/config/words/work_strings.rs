@@ -91,7 +91,7 @@ pub const START_BOX: &str = "What shall Swift build?";
 pub const FIND_PROJECT: &str = "Search projects";
 pub const CREATE: &str = "Create project";
 pub const WHERE: &str = "Goes into";
-pub const IN_APP: &str = "Aureo's own storage";
+pub const IN_APP: &str = "Yuri AI's own storage";
 pub const IN_APP_HINT: &str =
     "Allow access to your files to keep projects in Documents, where other apps see them too.";
 pub const ALLOW_FILES: &str = "Allow access";

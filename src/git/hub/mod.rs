@@ -91,7 +91,7 @@ async fn by_net(token: &str, path: &str, body: Option<Value>) -> Result<Value, S
 async fn send(token: &str, how: &str, path: &str, body: Option<Value>) -> Result<Value, String> {
     let client = reqwest::Client::builder()
         .timeout(PATIENCE)
-        .user_agent("Aureo")
+        .user_agent("Yuri AI")
         .build()
         .map_err(|e| e.to_string())?;
     let url = format!("{API}{path}");

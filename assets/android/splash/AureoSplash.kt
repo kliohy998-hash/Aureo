@@ -40,7 +40,7 @@ object AureoSplash {
 
     @RequiresApi(28)
     private fun show(a: Activity, page: () -> WebView?) {
-        val moving = ImageDecoder.decodeDrawable(ImageDecoder.createSource(a.resources, com.aureo.ai.R.raw.aureo_splash)) as? AnimatedImageDrawable ?: return
+        val moving = ImageDecoder.decodeDrawable(ImageDecoder.createSource(a.resources, com.yuri.ai.R.raw.aureo_splash)) as? AnimatedImageDrawable ?: return
         moving.repeatCount = 0
         val night = a.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         val side = (SIZE_DP * a.resources.displayMetrics.density).toInt()

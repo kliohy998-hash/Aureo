@@ -4,14 +4,14 @@
 export MSYS_NO_PATHCONV=1
 ADB="${ADB:-$(command -v adb || echo adb)}"
 DEV="${DEVICE:?set DEVICE to the serial shown by adb devices}"
-PKG=com.aureo.ai
+PKG=com.yuri.ai
 
 foreground_is_aureo() {
   "$ADB" -s "$DEV" shell "dumpsys activity activities | grep topResumedActivity" | grep -q "$PKG"
 }
 
 guarded() {
-  if foreground_is_aureo; then "$@"; else echo "refused: Aureo is not in the foreground" >&2; return 1; fi
+  if foreground_is_aureo; then "$@"; else echo "refused: Yuri AI is not in the foreground" >&2; return 1; fi
 }
 
 tap()   { guarded "$ADB" -s "$DEV" shell input tap "$1" "$2"; }

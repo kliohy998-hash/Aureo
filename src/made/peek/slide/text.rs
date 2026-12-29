@@ -106,8 +106,8 @@ impl Look<'_> {
         match name.is_empty() {
             true => kind.to_string(),
             // A phone answers to "Georgia" with a wider font, so there its double comes first.
-            false if cfg!(target_os = "android") => format!("'Aureo {name}','{name}',{kind}"),
-            false => format!("'{name}','Aureo {name}',{kind}"),
+            false if cfg!(target_os = "android") => format!("'Yuri AI {name}','{name}',{kind}"),
+            false => format!("'{name}','Yuri AI {name}',{kind}"),
         }
     }
 

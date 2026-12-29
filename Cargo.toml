@@ -2,7 +2,7 @@
 name = "aureo"
 version = "1.5.0"
 edition = "2021"
-description = "Aureo: chat, coding agent and phone assistant for Android that works with your own AI provider"
+description = "Yuri AI: chat, coding agent and phone assistant for Android that works with your own AI provider"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/mukeshjena/Aureo"
 

@@ -3,7 +3,7 @@
 pub const RUNNING_TITLE: &str = "Flora is working on it";
 #[cfg_attr(target_os = "android", allow(dead_code))]
 pub const ONLY_ANDROID: &str = "Flora works only on an Android phone";
-pub const NO_SERVICE: &str = "Turn on Aureo under Accessibility in the phone's settings first.";
+pub const NO_SERVICE: &str = "Turn on Yuri AI under Accessibility in the phone's settings first.";
 pub const NO_MODEL: &str = "No model has a key yet. Add one in Settings.";
 pub const MODEL_SLOW: &str = "The model is slow, still trying";
 pub const MODEL_FULL: &str = "The model has had too many requests, waiting a moment";
@@ -25,7 +25,7 @@ pub const NOT_THEIR_WORDS: &str =
     "That holds something personal the person did not say. Leave it out, or ask them.";
 pub const STRANGE_LINK: &str = "That address is not one of the pages that were found.";
 /// Before work is started that the person's own words did not clearly ask for.
-pub const ASK_WORK: &str = "Start this work in Aureo: “{}”?";
+pub const ASK_WORK: &str = "Start this work in Yuri AI: “{}”?";
 pub const ASK_ROUTINE: &str = "Save a routine that does this: “{}”?";
 pub const ASK_LINK: &str = "Open {}?";
 pub const HELD_LINE: &str = "Waiting for you";
@@ -105,7 +105,7 @@ pub const LISTED_ROUTINES: &str = "Looked at the routines";
 pub const SAVED_ROUTINE: &str = "Saved the routine";
 pub const DROPPED_ROUTINE: &str = "Deleted the routine";
 pub const STARTED_CHAT: &str = "Started a chat:";
-pub const OPENED_PAGE: &str = "Opened a page of Aureo";
+pub const OPENED_PAGE: &str = "Opened a page of Yuri AI";
 pub const PUT_OFF: &str = "Noted for later";
 pub const BRIGHTNESS: &str = "Brightness";
 pub const RINGER_SILENT: &str = "Phone on silent";
@@ -141,7 +141,7 @@ pub const OPTIONS: &str = "Flora options";
 pub const TALK: &str = "Talk to Flora";
 pub const STOP: &str = "Stop";
 pub const PHONE_ONLY: &str = "Flora works on your phone";
-pub const PHONE_ONLY_HINT: &str = "Open Aureo on an Android phone. There you say what you want, and Flora opens the apps, taps and types for you.";
+pub const PHONE_ONLY_HINT: &str = "Open Yuri AI on an Android phone. There you say what you want, and Flora opens the apps, taps and types for you.";
 pub const TAP_AND_SAY: &str = "Tap and say what to do";
 pub const LISTENING: &str = "Listening";
 pub const THINKING: &str = "Thinking";
@@ -220,7 +220,7 @@ pub const CANCEL: &str = "Cancel";
 pub const ALLOW: &str = "Allow";
 pub const ALLOWED: &str = "Allowed";
 pub const WHAT_CAN: &str = "What can you do?";
-pub const NEEDS_SCREEN: &str = "To do things in other apps, Flora has to see and tap your screen. Questions and work in Aureo go without that.";
+pub const NEEDS_SCREEN: &str = "To do things in other apps, Flora has to see and tap your screen. Questions and work in Yuri AI go without that.";
 pub const TO_PERMISSIONS: &str = "Open permissions";
 pub const PERMISSIONS: &str = "Permissions";
 pub const PERMISSIONS_HINT: &str = "Nothing here is needed to chat. Android itself gives and takes permissions, so its settings open for that.";
@@ -232,8 +232,8 @@ pub const ALLOWED_COUNT: &str = "allowed";
 pub const TAKE_BACK: &str = "Change or take back:";
 pub const ALL_IN_ANDROID: &str = "Open in Android settings";
 pub const BACK_RUNTIME: &str = "Choose Permissions, then switch it off";
-pub const BACK_SERVICE: &str = "Choose Installed apps, then Aureo Flora";
-pub const BACK_BATTERY: &str = "Find Aureo in the list and switch it off";
+pub const BACK_SERVICE: &str = "Choose Installed apps, then Yuri AI Flora";
+pub const BACK_BATTERY: &str = "Find Yuri AI in the list and switch it off";
 pub const BACK_SWITCH: &str = "Switch it off on the page that opens";
 pub const NEED_FILES: &str = "All files";
 pub const NEED_FILES_WHY: &str = "To open projects anywhere on the phone";
@@ -255,12 +255,12 @@ pub const NEED_NOTIFY: &str = "Notifications";
 pub const NEED_NOTIFY_WHY: &str = "To tell when a reply or task is done";
 /// Where the app turns the service on and off itself.
 pub const NEED_SERVICE_AUTO: &str = "To see, tap and type in your apps. On only while Flora works in them, so payment apps open as usual.";
-pub const AUTO_TOLD: &str = "Aureo turns it on for a task and off again after it";
+pub const AUTO_TOLD: &str = "Yuri AI turns it on for a task and off again after it";
 /// Where it cannot yet.
-pub const SERVICE_PAYS: &str = "Payment apps may refuse to open while this is on. Aureo can turn it on only during a task, once a computer has allowed it with this command:";
+pub const SERVICE_PAYS: &str = "Payment apps may refuse to open while this is on. Yuri AI can turn it on only during a task, once a computer has allowed it with this command:";
 pub const SERVICE_COMMAND: &str =
-    "adb shell pm grant com.aureo.ai android.permission.WRITE_SECURE_SETTINGS";
-pub const SERVICE_STEPS: &str = "For the screen: tap Allow, choose Installed apps, then Aureo Flora, and turn it on. You can turn it off again there at any time.";
+    "adb shell pm grant com.yuri.ai android.permission.WRITE_SECURE_SETTINGS";
+pub const SERVICE_STEPS: &str = "For the screen: tap Allow, choose Installed apps, then Yuri AI Flora, and turn it on. You can turn it off again there at any time.";
 pub const BLOCKED: &str = "Is the switch grey? Android blocks it for apps from outside a store. Open the app's info page, tap the three dots at the top, choose \"Allow restricted settings\", then come back and tap Allow again.";
 pub const OPEN_INFO: &str = "Open app info";
 pub const BUBBLE: &str = "Floating button";

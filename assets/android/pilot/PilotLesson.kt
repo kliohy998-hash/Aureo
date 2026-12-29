@@ -22,7 +22,7 @@ object PilotLesson {
         steps.clear()
         app = ""
         on = true
-        Pilot.main.post { PilotPill.show("working", "Show me. Come back to Aureo when you are done.") }
+        Pilot.main.post { PilotPill.show("working", "Show me. Come back to Yuri AI when you are done.") }
     }
 
     @Synchronized

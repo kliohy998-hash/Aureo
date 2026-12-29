@@ -1,19 +1,19 @@
 //! All user-facing text lives here.
 
-pub const APP_NAME: &str = "Aureo";
+pub const APP_NAME: &str = "Yuri AI";
 pub const SEARCH_PLACEHOLDER: &str = "Search chats";
 pub const SETTINGS: &str = "Settings";
 pub const MEMORY: &str = "Memory";
 pub const USAGE: &str = "Usage";
 pub const MENU: &str = "Menu";
 pub const BACK: &str = "Back";
-pub const COMPOSER_PLACEHOLDER: &str = "Ask Aureo";
+pub const COMPOSER_PLACEHOLDER: &str = "Ask Yuri AI";
 pub const NO_KEY_TITLE: &str = "Add an AI provider";
 pub const NO_KEY_BODY: &str =
-    "Aureo works with your own AI provider. Pick one, or enter the address of any other, and add your API key.";
+    "Yuri AI works with your own AI provider. Pick one, or enter the address of any other, and add your API key.";
 pub const KEY_LABEL: &str = "API key";
 pub const KEY_SAVED: &str = "Key saved";
-pub const STARTUP_FAILED: &str = "Aureo could not start";
+pub const STARTUP_FAILED: &str = "Yuri AI could not start";
 pub const RETRY: &str = "Retry";
 pub const SECONDS_SUFFIX: &str = "s";
 pub const COPY: &str = "Copy";
@@ -96,8 +96,8 @@ pub const CONTEXT_FULL: &str =
 pub const COMPACT_FAILED: &str = "Could not summarise. Try again or pick another model.";
 pub const MEMORY_PAGE: &str = "Memory";
 pub const MEMORY_ON: &str = "Use memory";
-pub const MEMORY_ON_HINT: &str = "Aureo learns about you from your chats, Swift and Flora, and uses it to help you better. Temporary chats are left out.";
-pub const MEMORY_LIST: &str = "What Aureo knows";
+pub const MEMORY_ON_HINT: &str = "Yuri AI learns about you from your chats, Swift and Flora, and uses it to help you better. Temporary chats are left out.";
+pub const MEMORY_LIST: &str = "What Yuri AI knows";
 pub const MEMORY_EMPTY: &str = "Nothing remembered yet";
 pub const MEMORY_EMPTY_HINT: &str = "Just chat. Things that stay useful, like your work, your projects and how you like answers, appear here by themselves. You can also say \"Remember that ...\".";
 pub const MEMORY_OFF_HINT: &str = "Memory is off, so nothing is learned or used.";
@@ -112,7 +112,7 @@ pub const MEMORY_REFUSED: &str =
 pub const MEMORY_KNOWN: &str = "Already remembered";
 pub const MEMORY_FULL: &str = "Memory is full. Delete something first.";
 pub const MEMORY_CLEAR_SURE: &str =
-    "Delete everything Aureo remembers about you? This cannot be undone.";
+    "Delete everything Yuri AI remembers about you? This cannot be undone.";
 pub const CLEAR_MEMORY: &str = "Delete all";
 pub const INSTRUCTIONS: &str = "Custom instructions";
 pub const INSTRUCTIONS_HINT: &str = "Sent with every chat as part of the system prompt.";
@@ -151,21 +151,21 @@ pub const CLEAR_HISTORY: &str = "Clear chats";
 pub const CLEAR_HISTORY_HINT: &str = "Deletes every conversation on this device.";
 pub const RESET_APP: &str = "Erase all";
 pub const RESET_APP_HINT: &str =
-    "Chats, memory, profile and saved keys. Aureo starts from the welcome screen again.";
-pub const STORAGE_NOTE: &str = "Everything is stored only on this device. Clearing app data in Android settings or uninstalling Aureo erases it. Backups in Documents stay.";
+    "Chats, memory, profile and saved keys. Yuri AI starts from the welcome screen again.";
+pub const STORAGE_NOTE: &str = "Everything is stored only on this device. Clearing app data in Android settings or uninstalling Yuri AI erases it. Backups in Documents stay.";
 pub const VERSION: &str = "Version";
 pub const DEVICE: &str = "Device";
 pub const DEVICE_ID: &str = "Device ID";
 pub const DEVICE_ID_NOTE: &str =
     "Only a one-way hash of this ID is kept, to tell your data apart on this device.";
-pub const OB_WELCOME_TITLE: &str = "Welcome to Aureo";
+pub const OB_WELCOME_TITLE: &str = "Welcome to Yuri AI";
 pub const OB_WELCOME_BODY: &str = "One private place for all your AI models. Swipe to get started.";
 pub const OB_DEVICE_TITLE: &str = "Your device";
-pub const OB_DEVICE_BODY: &str = "Aureo keeps your chats on this device.";
+pub const OB_DEVICE_BODY: &str = "Yuri AI keeps your chats on this device.";
 pub const OB_NAME_TITLE: &str = "About you";
-pub const OB_NAME_BODY: &str = "Tell Aureo what to call you. A photo is optional.";
+pub const OB_NAME_BODY: &str = "Tell Yuri AI what to call you. A photo is optional.";
 pub const OB_DONE_TITLE: &str = "You're all set";
-pub const OB_DONE_BODY: &str = "Welcome to Aureo, ";
+pub const OB_DONE_BODY: &str = "Welcome to Yuri AI, ";
 pub const OB_PAGE: &str = "Page";
 pub const OB_START: &str = "Get started";
 pub const OB_NAME_REQUIRED: &str = "Please enter your name to continue.";
@@ -288,7 +288,7 @@ pub const RESTORE_TASKS: &str = "Flora tasks";
 pub const RESTORE_NOTHING: &str = "Everything in this file was already here.";
 pub const RESTORE_RESTART: &str = "Restart the app to apply settings.";
 pub const RESTORE_FAILED: &str =
-    "Nothing was restored: the file is missing, too large or not an Aureo backup";
+    "Nothing was restored: the file is missing, too large or not an Yuri AI backup";
 pub const NO_CHATS_TO_EXPORT: &str = "There are no chats to export";
 pub const REPLY_RUNNING: &str = "Generating reply";
 pub const THOUGHT_FOR: &str = "Thought for";
@@ -324,7 +324,7 @@ pub const PRICE_OUT: &str = "Output";
 pub const ACCOUNT: &str = "Account";
 pub const SEARCH_SETTINGS: &str = "Search settings";
 pub const NO_SETTINGS_MATCH: &str = "No setting matches.";
-pub const HOME: &str = "Aureo";
+pub const HOME: &str = "Yuri AI";
 pub const NEW_SHORT: &str = "New";
 pub const CAMERA: &str = "Camera";
 pub const WEB_CARD: &str = "Web search";
@@ -382,7 +382,7 @@ pub const VOICE_MODE: &str = "Voice mode";
 pub const LISTENING: &str = "Listening";
 pub const SPEAKING: &str = "Tap to interrupt";
 pub const VOICE_MUTED: &str = "Microphone off";
-pub const VOICE_ASK: &str = "Ask Aureo";
+pub const VOICE_ASK: &str = "Ask Yuri AI";
 pub const MUTE: &str = "Mute microphone";
 pub const UNMUTE: &str = "Unmute microphone";
 pub const TAP_TO_SPEAK: &str = "Tap to speak";
@@ -404,4 +404,4 @@ pub const VOICE_PHONE_ONLY: &str = "Voices can be picked in the Android app";
 pub const VOICE_SAMPLE: &str = "Hi, this is how I will sound when we talk.";
 pub const PHOTO_ATTACHED: &str = "Photo attached to your next question";
 pub const OUT_WORD: &str = "out";
-pub const VOICE_DENIED: &str = "Allow the microphone for Aureo, then tap to speak";
+pub const VOICE_DENIED: &str = "Allow the microphone for Yuri AI, then tap to speak";

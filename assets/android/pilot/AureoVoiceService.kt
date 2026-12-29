@@ -67,7 +67,7 @@ class AureoVoiceService : Service() {
             Notification.Builder(this)
         }
         @Suppress("DEPRECATION")
-        val notice = builder.setSmallIcon(com.aureo.ai.R.drawable.ic_stat_aureo).setContentTitle("Reading aloud").setOngoing(true)
+        val notice = builder.setSmallIcon(com.yuri.ai.R.drawable.ic_stat_aureo).setContentTitle("Reading aloud").setOngoing(true)
             .setContentIntent(open).addAction(0, "Stop", end).build()
         try {
             if (Build.VERSION.SDK_INT >= 29) startForeground(NOTICE, notice, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)

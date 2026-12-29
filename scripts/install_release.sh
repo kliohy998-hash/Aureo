@@ -6,8 +6,8 @@
 #   REPLACE   app id of another app that is uninstalled once the new one is in place, WITH ALL ITS DATA
 set -euo pipefail
 TAG=${1:-}
-REPO=${AUREO_REPO:-mukeshjena/Aureo}
-APP=com.aureo.ai
+REPO=${YURI_REPO:-${AUREO_REPO:-kliohy998-hash/Aureo}}
+APP=com.yuri.ai
 ADB=${ADB:-$(command -v adb || true)}
 [ -n "$ADB" ] || { echo "error: adb is not in PATH; it is in platform-tools of the Android SDK" >&2; exit 1; }
 phone() { "$ADB" ${DEVICE:+-s "$DEVICE"} "$@"; }

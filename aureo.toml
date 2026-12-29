@@ -1,5 +1,5 @@
 [app]
-name = "Aureo"
+name = "Yuri AI"
 owner_salt = "aureo.owner.v1"
 db_file = "aureo.db"
 attachments_dir = "attachments"

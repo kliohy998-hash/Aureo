@@ -1,14 +1,14 @@
 //! Text of the Code section.
 
 pub const CODE: &str = "Swift";
-pub const RUNNING_TITLE: &str = "Aureo is coding…";
+pub const RUNNING_TITLE: &str = "Yuri AI is coding…";
 pub const TERMINAL_RUNNING: &str = "Terminal is running";
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 pub const SETTING_UP_LINUX: &str = "Setting up the terminal";
 pub const NOTIFY_DONE: &str = "Coding task finished";
 pub const NOTIFY_APPROVAL: &str = "Approval needed";
 pub const NOTIFY_STOPPED: &str = "Coding task stopped";
-pub const NOTIFY_BODY: &str = "Open Aureo to see the project.";
+pub const NOTIFY_BODY: &str = "Open Yuri AI to see the project.";
 pub const INTRO: &str = "Say what you want and it gets built in your Workspace folder, or open a project to work there. Every change can be undone.";
 pub const PROJECTS: &str = "Projects";
 /// Name of the folder that is used without a project.
@@ -301,7 +301,7 @@ pub const DISMISS: &str = "Dismiss";
 pub const OTHER_SESSION: &str =
     "Another session is working on these files. Stop it first, or wait for it to finish.";
 
-pub const NOTIFY_QUESTION: &str = "Aureo has a question";
+pub const NOTIFY_QUESTION: &str = "Yuri AI has a question";
 pub const TOOL_ASK: &str = "Ask";
 pub const ASK_OTHER: &str = "Something else\u{2026}";
 pub const ASK_SKIP: &str = "Decide yourself";
@@ -313,7 +313,7 @@ pub const ASK_COUNT_OF: &str = "of";
 
 pub const JOB_RUNNING: &str = "A command is running";
 pub const JOB_ENDED: &str = "Command finished";
-pub const NOTIFY_WAITS: &str = "Aureo waits for a command";
+pub const NOTIFY_WAITS: &str = "Yuri AI waits for a command";
 pub const STILL_RUNS: &str = "Still running:";
 pub const JOB_LINE: &str = "command running in the background";
 pub const JOBS_RUNNING: &str = "commands running in the background";

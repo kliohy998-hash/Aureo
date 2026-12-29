@@ -1,10 +1,10 @@
-# Aureo real build for Galaxy A32 (arm64): mirrors upstream CI "app" job, adds artifact + verification.
-name: Aureo Android APK
+# Yuri AI (renamed Aureo) build for Galaxy A32 (arm64): mirrors upstream CI "app" job, adds artifact + verification.
+name: Yuri AI Android APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [aureo-build]
+    branches: [yuri-ai]
 
 permissions:
   contents: read
@@ -51,13 +51,13 @@ jobs:
             ~/.cargo/registry/cache
             ~/.gradle/caches
             target
-          key: aureo-app-${{ env.RUST_VERSION }}-${{ hashFiles('Cargo.lock') }}
-          restore-keys: aureo-app-${{ env.RUST_VERSION }}-
+          key: yuri-app-${{ env.RUST_VERSION }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: yuri-app-${{ env.RUST_VERSION }}-
       - run: bash scripts/build_android.sh
       - name: Verify and stage APK
         run: |
           set -euo pipefail
-          APK=$(find target/dx/aureo/debug/android/app -path '*outputs/apk/debug/*.apk' | head -1)
+          APK=$(find target/dx -path '*outputs/apk/debug/*.apk' | head -1)
           [ -n "$APK" ] || { echo "error: debug APK not found"; exit 1; }
           echo "APK=$APK"
           ls -lh "$APK"
@@ -67,15 +67,15 @@ jobs:
           "$TOOLS/aapt" dump badging "$APK" | grep -E "^(package:|sdkVersion:|targetSdkVersion:|native-code:|application-label:)" || true
           unzip -l "$APK" | grep -E "lib/arm64-v8a/(libmain\.so|libsherpa-onnx-jni\.so|libproot\.so)" || echo "note: some expected libs missing check above"
           echo "dex key-pattern counts (strings only, no values printed):"
-          mkdir -p aureo-out
+          mkdir -p yuri-out
           for pat in 'sk-[A-Za-z0-9]' 'AIza' 'ghp_' 'tvly-'; do
             n=$( (unzip -p "$APK" 'classes*.dex' 2>/dev/null | strings | grep -cE "$pat") || true ); echo "$pat = ${n:-0}"
           done
-          cp "$APK" aureo-out/Aureo-1.5.0-arm64-debug.apk
-          cd aureo-out && sha256sum Aureo-1.5.0-arm64-debug.apk | tee SHA256SUMS.txt && ls -lh
+          cp "$APK" yuri-out/YuriAI-1.5.0-arm64-debug.apk
+          cd yuri-out && sha256sum YuriAI-1.5.0-arm64-debug.apk | tee SHA256SUMS.txt && ls -lh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: aureo-apk
-          path: aureo-out/
+          name: yuri-apk
+          path: yuri-out/
           if-no-files-found: error
           retention-days: 14

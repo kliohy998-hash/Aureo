@@ -29,7 +29,7 @@ impl Http {
         }
         let client = reqwest::Client::builder()
             .default_headers(always)
-            .user_agent("Aureo")
+            .user_agent("Yuri AI")
             .build()
             .map_err(|e| e.to_string())?;
         Ok(Self {

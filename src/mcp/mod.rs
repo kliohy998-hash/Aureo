@@ -174,7 +174,7 @@ async fn begin(link: &Link, key: Option<String>) -> Result<Line, String> {
         Link::Command(c) => Line::Process(Box::new(process::Process::start(c, key).await?)),
     };
     let hello = json!({"protocolVersion": VERSION, "capabilities": {},
-        "clientInfo": {"name": "Aureo", "version": env!("CARGO_PKG_VERSION")}});
+        "clientInfo": {"name": "Yuri AI", "version": env!("CARGO_PKG_VERSION")}});
     line.ask("initialize", hello).await?;
     line.tell("notifications/initialized").await?;
     Ok(line)

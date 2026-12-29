@@ -10,7 +10,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
-import com.aureo.ai.R
+import com.yuri.ai.R
 
 /** The floating button. Main thread only. */
 object PilotBubble {

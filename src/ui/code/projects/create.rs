@@ -24,7 +24,7 @@ pub fn folder_name(name: &str) -> String {
 }
 
 /// Where new projects go once the app may use the phone's storage.
-pub const PROJECTS_DIR: &str = "Documents/Aureo-Projects";
+pub const PROJECTS_DIR: &str = "Documents/YuriAI-Projects";
 
 /// The folder new projects go into: the phone's own documents, or the app's storage as long as
 /// the app may not use them.

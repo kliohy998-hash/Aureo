@@ -92,7 +92,7 @@ pub async fn page(url: &str) -> Result<String, String> {
 async fn fetch(url: &str) -> Result<(String, bool), String> {
     let http = reqwest::Client::builder()
         .timeout(PATIENCE)
-        .user_agent("Mozilla/5.0 (compatible; Aureo)")
+        .user_agent("Mozilla/5.0 (compatible; Yuri AI)")
         .build()
         .map_err(|e| e.to_string())?;
     let mut answer = http

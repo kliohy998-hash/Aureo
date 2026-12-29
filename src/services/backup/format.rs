@@ -48,7 +48,7 @@ pub const SETTING_KEYS: [&str; 18] = [
 pub enum BackupError {
     #[error("backup is too large")]
     TooLarge,
-    #[error("not an Aureo backup")]
+    #[error("not a Yuri AI backup")]
     NotBackup,
     #[error("backup was made by a newer version")]
     Unsupported,

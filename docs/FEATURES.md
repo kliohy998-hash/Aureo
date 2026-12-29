@@ -287,7 +287,7 @@ a computer the app uses the computer's own shell.
 
 Other packages can be searched for and installed. Each entry says how much space it takes, and a warning comes when the phone has
 too little. "Update all" brings the system, npm tools and Rust up to date. A copy of the whole Linux system can be kept in
-`Documents/Aureo-Backups` and restored.
+`Documents/YuriAI-Backups` and restored.
 
 **Connections (MCP).** 20 servers are ready to add, among them Context7, DeepWiki, GitHub, Hugging Face, Microsoft Learn, Supabase,
 Neon, Stripe and Linear. Own servers can be added by address or by command. Servers that use

@@ -149,9 +149,9 @@ fn challenge(verifier: &str) -> String {
 }
 
 const DONE: &str =
-    "<!doctype html><meta name=viewport content='width=device-width'><title>Aureo</title>\
+    "<!doctype html><meta name=viewport content='width=device-width'><title>Yuri AI</title>\
 <body style='font:18px sans-serif;display:grid;place-items:center;height:90vh;text-align:center'>\
-<p>Signed in. You can go back to Aureo.";
+<p>Signed in. You can go back to Yuri AI.";
 
 /// The code in the line the browser asks with, when it answers our question.
 fn code_in(line: &str, state: &str) -> Option<Result<String, String>> {
@@ -236,7 +236,7 @@ pub async fn sign_in(ctx: &Ctx, server: &Server, open: impl Fn(&str)) -> Result<
         .map_err(|e| e.to_string())?;
     let port = listener.local_addr().map_err(|e| e.to_string())?.port();
     let back = format!("http://127.0.0.1:{port}/callback");
-    let me = json!({"client_name": "Aureo", "redirect_uris": [back], "response_types": ["code"],
+    let me = json!({"client_name": "Yuri AI", "redirect_uris": [back], "response_types": ["code"],
         "grant_types": ["authorization_code", "refresh_token"], "token_endpoint_auth_method": "none"});
     let known = http.post(&enter).json(&me).send().await;
     let known = known.map_err(|e| e.without_url().to_string())?;

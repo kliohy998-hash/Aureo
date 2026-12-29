@@ -269,7 +269,7 @@ class PilotWatch : Service() {
         val text = if (hears) "Listening for \u201cHey Flora\u201d" else "Waiting for the moment of your routines"
         val open = packageManager.getLaunchIntentForPackage(packageName)?.putExtra("go", "pilot")
         val n = PilotNotice.builder(this, CHANNEL, "Routines and Hey Flora", NotificationManager.IMPORTANCE_MIN)
-            .setSmallIcon(com.aureo.ai.R.drawable.ic_stat_pilot).setContentTitle("Flora").setContentText(text).setOngoing(true)
+            .setSmallIcon(com.yuri.ai.R.drawable.ic_stat_pilot).setContentTitle("Flora").setContentText(text).setOngoing(true)
             .setContentIntent(PendingIntent.getActivity(this, NUMBER, open, PendingIntent.FLAG_IMMUTABLE)).apply { if (hears) addAction(PilotNotice.deaf(this@PilotWatch)) }.build()
         if (Build.VERSION.SDK_INT >= 34) {
             var kind = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE

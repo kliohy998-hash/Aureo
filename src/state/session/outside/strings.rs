@@ -18,7 +18,7 @@ pub const SHARED_FILE: &str = "Shared text.txt";
 pub const MARKED_FILE: &str = "Marked text.txt";
 pub const ANY_FILE: &str = "file";
 
-pub const UNREADABLE: &str = "Aureo cannot read that";
+pub const UNREADABLE: &str = "Yuri AI cannot read that";
 pub const CUT: &str = "That was very long, so only its first part was added";
 pub const TOO_MANY: &str = "Only the first 4 photos or one file can be added";
 pub const FILE_OPEN: &str = "Save or close the file first. What you shared waits in a new chat";

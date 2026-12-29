@@ -313,7 +313,7 @@ pub fn leaves(line: &str, root: &str) -> bool {
 mod tests {
     use super::*;
 
-    const AT: &str = "/storage/emulated/0/Documents/Aureo-Projects/shop";
+    const AT: &str = "/storage/emulated/0/Documents/YuriAI-Projects/shop";
 
     #[test]
     fn a_deletion_is_followed_to_where_it_ends() {
@@ -359,7 +359,7 @@ mod tests {
             "cd src && rm old.js",
             "cd src && rm -rf ../dist",
             "find . -name '*.log' -delete",
-            "rm -rf /sdcard/Documents/Aureo-Projects/shop/dist",
+            "rm -rf /sdcard/Documents/YuriAI-Projects/shop/dist",
         ] {
             assert_eq!(reach(c, AT), Some(Reach::Inside), "{c}");
         }
@@ -378,6 +378,6 @@ mod tests {
     fn the_storage_is_only_there_for_who_names_it() {
         assert!(leaves("cp /sdcard/DCIM/a.jpg .", AT) && leaves("ls /storage/emulated/0", AT));
         assert!(!leaves("npm test", AT) && !leaves(&format!("ls {AT}/src"), AT));
-        assert!(!leaves("ls /sdcard/Documents/Aureo-Projects/shop", AT));
+        assert!(!leaves("ls /sdcard/Documents/YuriAI-Projects/shop", AT));
     }
 }

@@ -57,7 +57,7 @@ class PilotReminder : BroadcastReceiver() {
             if (Pilot.atHome()) return
             val open = c.packageManager.getLaunchIntentForPackage(c.packageName)?.putExtra("go", go) ?: return
             val n = PilotNotice.builder(c, "aureo_reminders", "Reminders", NotificationManager.IMPORTANCE_DEFAULT)
-                .setSmallIcon(com.aureo.ai.R.drawable.ic_stat_pilot).setContentTitle("Aureo").setContentText(p.getString("text", ""))
+                .setSmallIcon(com.yuri.ai.R.drawable.ic_stat_pilot).setContentTitle("Yuri AI").setContentText(p.getString("text", ""))
                 .setAutoCancel(true).setContentIntent(PendingIntent.getActivity(c, NUMBER, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             c.getSystemService(NotificationManager::class.java).notify(NUMBER, n.build())
         } catch (e: Throwable) {
