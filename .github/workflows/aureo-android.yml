@@ -1,0 +1,81 @@
+# Aureo real build for Galaxy A32 (arm64): mirrors upstream CI "app" job, adds artifact + verification.
+name: Aureo Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [aureo-build]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  RUST_VERSION: "1.100.1"
+  NDK_VERSION: "28.2.13676358"
+  DX_VERSION: "0.7.12"
+  DX_SHA256: 3b69ca89fee16282f3486a87e5f0fa6e2eb3e44f4fc72f0ac38dae5b86a20dcb
+
+jobs:
+  app:
+    name: Build the Android app
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install Rust, the NDK and dx
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --target aarch64-linux-android
+          rustup default "$RUST_VERSION"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" "platforms;android-34" "build-tools;36.0.0" >/dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          curl -fsSL -o "$RUNNER_TEMP/dx.tar.gz" \
+            "https://github.com/DioxusLabs/dioxus/releases/download/v$DX_VERSION/dx-x86_64-unknown-linux-gnu.tar.gz"
+          echo "$DX_SHA256  $RUNNER_TEMP/dx.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/dx" && tar -xzf "$RUNNER_TEMP/dx.tar.gz" -C "$RUNNER_TEMP/dx"
+          echo "$RUNNER_TEMP/dx" >> "$GITHUB_PATH"
+          python3 -m venv "$RUNNER_TEMP/python"
+          "$RUNNER_TEMP/python/bin/pip" install -q -r scripts/requirements.txt
+          echo "$RUNNER_TEMP/python/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.gradle/caches
+            target
+          key: aureo-app-${{ env.RUST_VERSION }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: aureo-app-${{ env.RUST_VERSION }}-
+      - run: bash scripts/build_android.sh
+      - name: Verify and stage APK
+        run: |
+          set -euo pipefail
+          APK=$(find target/dx/aureo/debug/android/app -path '*outputs/apk/debug/*.apk' | head -1)
+          [ -n "$APK" ] || { echo "error: debug APK not found"; exit 1; }
+          echo "APK=$APK"
+          ls -lh "$APK"
+          TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1); TOOLS=${TOOLS%/}
+          echo "TOOLS=$TOOLS"
+          "$TOOLS/apksigner" verify --verbose --print-certs "$APK" || true
+          "$TOOLS/aapt" dump badging "$APK" | grep -E "^(package:|sdkVersion:|targetSdkVersion:|native-code:|application-label:)" || true
+          unzip -l "$APK" | grep -E "lib/arm64-v8a/(libmain\.so|libsherpa-onnx-jni\.so|libproot\.so)" || echo "note: some expected libs missing check above"
+          echo "dex key-pattern counts (strings only, no values printed):"
+          mkdir -p aureo-out
+          for pat in 'sk-[A-Za-z0-9]' 'AIza' 'ghp_' 'tvly-'; do
+            n=$( (unzip -p "$APK" 'classes*.dex' 2>/dev/null | strings | grep -cE "$pat") || true ); echo "$pat = ${n:-0}"
+          done
+          cp "$APK" aureo-out/Aureo-1.5.0-arm64-debug.apk
+          cd aureo-out && sha256sum Aureo-1.5.0-arm64-debug.apk | tee SHA256SUMS.txt && ls -lh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aureo-apk
+          path: aureo-out/
+          if-no-files-found: error
+          retention-days: 14
